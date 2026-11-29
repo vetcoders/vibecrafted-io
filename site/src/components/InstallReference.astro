@@ -23,7 +23,12 @@ function loadChannel() {
       return JSON.parse(readFileSync(file, 'utf8')) as {
         version: string;
         archive_url: string;
+        signature_url?: string;
+        sha256_url?: string;
+        public_key_url?: string;
+        runtime_pack_url?: string;
         dmg_url?: string;
+        release_manifest_url?: string;
         platforms?: Record<string, {
           exe_url?: string;
           msi_url?: string;
@@ -53,21 +58,31 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
 
 <section class="install-reference" aria-labelledby="install-reference-title">
   <header class="install-reference__head">
-    <h1 id="install-reference-title">{pl ? 'Instalacja' : 'Install'}</h1>
+    <div class="install-reference__kicker-row">
+      <span class="install-reference__badge">CHANNEL · MAIN</span>
+      <span class="install-reference__badge install-reference__badge--accent">v{version}</span>
+      {channel.dmg_url && (
+        <span class="install-reference__badge">
+          {pl ? 'PODPISANY I NOTARYZOWANY · MACOS' : 'SIGNED & NOTARIZED · MACOS'}
+        </span>
+      )}
+    </div>
+    <h1 id="install-reference-title">{pl ? 'Instalacja' : 'Install'}<span class="install-reference__dot">.</span></h1>
     <p class="install-reference__lead">
       {pl
-        ? `macOS, Linux i Windows. Ten sam kanał ${version}.`
-        : `macOS, Linux, and Windows. Same ${version} channel.`}
+        ? `macOS, Linux i Windows. Ten sam zweryfikowany kanał ${version}.`
+        : `macOS, Linux, and Windows. One verified ${version} channel.`}
     </p>
   </header>
 
   <aside class="install-reference__got">
     <h2>{pl ? 'W zestawie' : 'Included'}</h2>
     <ul>
-      <li>CLI</li>
-      <li>vc-frame</li>
-      <li>{pl ? 'skille i kwity' : 'skills and receipts'}</li>
-      <li>macOS · Linux · Windows</li>
+      <li><strong>Vibecrafted.app</strong><span>{pl ? 'natywna aplikacja macOS' : 'native macOS desktop app'}</span></li>
+      <li><strong>vc-frame + vc-terminal</strong><span>{pl ? 'kokpit Alacritty + sesje' : 'GPU terminal + session rail'}</span></li>
+      <li><strong>vc-server</strong><span>{pl ? 'Costs & live quota + routing' : 'Costs, live quota & routing'}</span></li>
+      <li><strong>loctree + aicx</strong><span>{pl ? 'mapa struktury + pamięć intencji' : 'structure map + intent memory'}</span></li>
+      <li><strong>CLI &amp; skills</strong><span>{pl ? 'kwity f / x / n · macOS · Linux · Windows' : 'f / x / n receipts · macOS · Linux · Windows'}</span></li>
     </ul>
   </aside>
 
@@ -84,14 +99,22 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
     <div class="panel panel-unix" data-for="mac linux">
       {channel.dmg_url && (
         <div class="install-reference__mac-app">
-          <a class="install-reference__dl" href={channel.dmg_url}>
-            {pl ? `Pobierz aplikację macOS ${version}` : `Download macOS app ${version}`}
-            <span aria-hidden="true">→</span>
-          </a>
+          <div class="install-reference__dl-row">
+            <a class="install-reference__dl install-reference__dl--primary" href={channel.dmg_url}>
+              {pl ? `Pobierz aplikację macOS ${version} (.dmg)` : `Download macOS app ${version} (.dmg)`}
+              <span aria-hidden="true">→</span>
+            </a>
+            {channel.runtime_pack_url && (
+              <a class="install-reference__dl" href={channel.runtime_pack_url}>
+                {pl ? `Runtime Pack ${version}` : `Runtime Pack ${version}`}
+                <span aria-hidden="true">↓</span>
+              </a>
+            )}
+          </div>
           <p class="install-reference__or">
             {pl
-              ? 'Najprościej: wklej poniższe polecenie w Terminalu — instaluje aplikację i pasujący Runtime Pack razem (macOS 14+, Apple Silicon; bez Xcode). Wolisz sam: pobierz podpisany i notaryzowany DMG, przeciągnij aplikację do Programów, uruchom ją i wybierz w pasku menu Vibecrafted → Republish anyway…, aby opublikować jej narzędzia.'
-              : 'Simplest: paste the command below into Terminal — it installs the app and its matching Runtime Pack together (macOS 14+, Apple Silicon; no Xcode needed). Prefer to do it by hand: download the signed and notarized DMG, drag the app to Applications, launch it and choose Vibecrafted → Republish anyway… in the menu bar to publish its tools.'}
+              ? 'Najprościej: wklej poniższe polecenie w Terminalu — instaluje aplikację i pasujący Runtime Pack razem (macOS 14+, Apple Silicon; bez Xcode). Wolisz ręcznie: pobierz podpisany i notaryzowany DMG, przeciągnij aplikację do Programów, uruchom ją i wybierz w pasku menu Vibecrafted → Republish anyway….'
+              : 'Simplest: paste the command below into Terminal — it installs the app and its matching Runtime Pack together (macOS 14+, Apple Silicon; no Xcode needed). Prefer manual install: download the signed and notarized DMG, drag the app to Applications, launch it, and choose Vibecrafted → Republish anyway… in the menu bar.'}
           </p>
         </div>
       )}
@@ -105,11 +128,21 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
           copiedLabel={pl ? 'Skopiowano' : 'Copied'}
         />
       </div>
-      <p class="install-reference__or">{pl ? 'albo pobierz archiwum' : 'or download the archive'}</p>
-      <a class="install-reference__dl" href={archiveHref} download={archiveName}>
-        {pl ? `Pobierz ${archiveName}` : `Download ${archiveName}`}
-        <span aria-hidden="true">→</span>
-      </a>
+      <p class="install-reference__or">{pl ? 'albo pobierz zweryfikowane archiwum i manifest' : 'or download the verified archive and manifest'}</p>
+      <div class="install-reference__dl-row">
+        <a class="install-reference__dl" href={archiveHref} download={archiveName}>
+          {pl ? `Pobierz ${archiveName}` : `Download ${archiveName}`}
+          <span aria-hidden="true">→</span>
+        </a>
+        {(channel.sha256_url || channel.signature_url || channel.release_manifest_url) && (
+          <span class="install-reference__verify">
+            {channel.sha256_url && <a href={channel.sha256_url}>SHA256SUMS</a>}
+            {channel.signature_url && <a href={channel.signature_url}>.sig</a>}
+            {channel.public_key_url && <a href={channel.public_key_url}>signing.pub</a>}
+            {channel.release_manifest_url && <a href={channel.release_manifest_url}>{pl ? 'manifest' : 'manifest'}</a>}
+          </span>
+        )}
+      </div>
     </div>
 
     <div class="panel panel-win" data-for="win">
@@ -199,21 +232,21 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
 <style>
   .install-reference {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(14rem, 0.7fr);
+    grid-template-columns: minmax(0, 1.2fr) minmax(16rem, 0.72fr);
     grid-template-areas:
       "head got"
       "os got"
       "next got"
       "note note";
-    column-gap: 3.5rem;
+    column-gap: 3.25rem;
     row-gap: 2rem;
     align-items: start;
-    width: min(100% - 3rem, 64rem);
+    width: min(100% - 3rem, 68rem);
     margin: 0 auto;
-    padding: 80px 0 64px;
+    padding: 96px 0 72px;
     min-height: calc(100dvh - 72px);
-    color: var(--v2-fg-on-dark, #f4f4f5);
-    font-family: var(--v2-font-body, Inter, sans-serif);
+    color: var(--fg-on-dark);
+    font-family: var(--font-body);
     box-sizing: border-box;
   }
 
@@ -223,19 +256,49 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
   .install-reference__note { grid-area: note; }
   .install-reference__got { grid-area: got; }
 
+  .install-reference__kicker-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .install-reference__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    border: 1px solid var(--v2-border);
+    border-radius: var(--v2-radius);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fg-on-dark-dim);
+  }
+
+  .install-reference__badge--accent {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
   .install-reference__head h1 {
     margin: 0 0 0.5rem;
-    font-family: var(--v2-font-display, "Instrument Serif", serif);
-    font-size: clamp(2.4rem, 5vw, 3.6rem);
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 5vw, 3.8rem);
     font-weight: 400;
+    line-height: 1.04;
     letter-spacing: -0.03em;
+  }
+
+  .install-reference__dot {
+    color: var(--accent);
   }
 
   .install-reference__lead {
     margin: 0;
-    color: var(--v2-fg-on-dark-dim, #a1a1aa);
-    font-size: 1.05rem;
-    line-height: 1.5;
+    color: var(--fg-on-dark-dim);
+    font-size: 1.02rem;
+    line-height: 1.55;
   }
 
   .install-reference__os input {
@@ -247,23 +310,24 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
   .install-reference__tabs {
     display: flex;
     gap: 0;
-    margin: 0 0 1.25rem;
-    border: 1px solid #27272a;
-    border-radius: 8px;
+    margin: 0 0 1.4rem;
+    border: 1px solid var(--v2-border);
+    border-radius: var(--v2-radius);
     overflow: hidden;
     width: fit-content;
   }
 
   .install-reference__tabs label {
-    padding: 10px 18px;
-    font-family: var(--v2-font-mono, "JetBrains Mono", ui-monospace, monospace);
-    font-size: 12px;
-    letter-spacing: 0.12em;
+    padding: 10px 20px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #a1a1aa;
+    color: var(--fg-on-dark-dim);
     cursor: pointer;
-    background: #121214;
-    border-right: 1px solid #27272a;
+    background: var(--v2-plate);
+    border-right: 1px solid var(--v2-border);
+    transition: background 0.15s ease, color 0.15s ease;
   }
 
   .install-reference__tabs label:last-child {
@@ -273,8 +337,8 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
   #os-mac:checked ~ .install-reference__tabs label[for='os-mac'],
   #os-linux:checked ~ .install-reference__tabs label[for='os-linux'],
   #os-win:checked ~ .install-reference__tabs label[for='os-win'] {
-    background: #f4f4f5;
-    color: #0a0a0b;
+    background: var(--fg-on-dark);
+    color: var(--ink);
   }
 
   .panel {
@@ -294,6 +358,33 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
     display: block;
   }
 
+  .install-reference__dl-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+  }
+
+  .install-reference__verify {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .install-reference__verify a {
+    color: var(--fg-on-dark-dim);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .install-reference__verify a:hover {
+    color: var(--accent);
+  }
+
   .install-reference__cmd {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -303,13 +394,13 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
 
   .install-reference pre {
     margin: 0;
-    padding: 1rem 1.1rem;
+    padding: 0.95rem 1.1rem;
     overflow-x: auto;
-    border: 1px solid #27272a;
-    border-radius: 8px;
-    background: #121214;
-    color: #f4f4f5;
-    font: 0.88rem/1.5 var(--v2-font-mono, "JetBrains Mono", ui-monospace, monospace);
+    border: 1px solid var(--v2-border);
+    border-radius: var(--v2-radius);
+    background: var(--v2-plate);
+    color: var(--fg-on-dark);
+    font: 0.86rem/1.5 var(--font-mono);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
@@ -317,20 +408,27 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
   .install-reference :global(.install-reference__copy) {
     min-width: 7.5rem;
     padding: 0 16px;
-    border: 1px solid #27272a;
-    border-radius: 8px;
-    background: #121214;
-    color: #f4f4f5;
-    font-family: var(--v2-font-mono, "JetBrains Mono", ui-monospace, monospace);
-    font-size: 12px;
-    letter-spacing: 0.12em;
+    border: 1px solid var(--v2-border-strong, var(--v2-border));
+    border-radius: var(--v2-radius);
+    background: var(--v2-plate);
+    color: var(--fg-on-dark);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .install-reference :global(.install-reference__copy:hover) {
+    border-color: var(--accent);
+    color: var(--accent);
   }
 
   .install-reference__or {
-    margin: 1rem 0 0.75rem;
-    color: #71717a;
+    margin: 1rem 0 0.8rem;
+    color: var(--fg-on-dark-dim);
     font-size: 0.9rem;
+    line-height: 1.55;
   }
 
   .install-reference__dl {
@@ -338,42 +436,60 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
     align-items: center;
     gap: 10px;
     padding: 12px 18px;
-    border: 1px solid #3f3f46;
-    border-radius: 8px;
-    color: #f4f4f5;
-    font-family: var(--v2-font-mono, "JetBrains Mono", ui-monospace, monospace);
-    font-size: 12px;
-    letter-spacing: 0.08em;
+    border: 1px solid var(--v2-border-strong, var(--v2-border));
+    border-radius: var(--v2-radius);
+    color: var(--fg-on-dark);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.15s ease;
   }
 
   .install-reference__dl:hover,
   .install-reference__dl:focus-visible {
-    border-color: #f4f4f5;
+    border-color: var(--fg-on-dark);
+    transform: translateY(-1px);
+  }
+
+  .install-reference__dl--primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .install-reference__dl--primary:hover,
+  .install-reference__dl--primary:focus-visible {
+    background: var(--fg-on-dark);
+    border-color: var(--fg-on-dark);
+    color: var(--ink);
   }
 
   .install-reference__next h2 {
     margin: 0 0 0.75rem;
-    font-family: var(--v2-font-display, "Instrument Serif", serif);
+    font-family: var(--font-display);
     font-size: 1.6rem;
     font-weight: 400;
   }
 
   .install-reference__got {
-    padding: 1.4rem 1.5rem 1.5rem;
-    border: 1px solid #27272a;
-    border-radius: 10px;
-    background: #121214;
+    padding: 1.35rem 1.45rem 1.45rem;
+    border: 1px solid var(--v2-border);
+    border-radius: var(--v2-radius);
+    background: var(--v2-plate);
   }
 
   .install-reference__got h2 {
     margin: 0 0 0.9rem;
-    font-family: var(--v2-font-mono, "JetBrains Mono", ui-monospace, monospace);
-    font-size: 11px;
+    font-family: var(--font-mono);
+    font-size: 10px;
     font-weight: 500;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: #71717a;
+    color: var(--accent);
   }
 
   .install-reference__got ul {
@@ -383,10 +499,23 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
   }
 
   .install-reference__got li {
-    padding: 0.55rem 0;
-    border-top: 1px solid #27272a;
-    color: #f4f4f5;
-    font-size: 0.95rem;
+    display: grid;
+    gap: 2px;
+    padding: 0.65rem 0;
+    border-top: 1px solid var(--v2-border);
+    color: var(--fg-on-dark);
+    font-size: 0.92rem;
+  }
+
+  .install-reference__got li strong {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .install-reference__got li span {
+    color: var(--fg-on-dark-dim);
+    font-size: 12px;
   }
 
   .install-reference__got li:first-child {
@@ -396,10 +525,10 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
 
   .install-reference__note {
     padding-top: 0.25rem;
-    color: #71717a;
-    font-size: 0.9rem;
+    color: var(--fg-on-dark-dim);
+    font-size: 0.88rem;
     line-height: 1.55;
-    max-width: 40rem;
+    max-width: 44rem;
   }
 
   .install-reference__note p {
@@ -421,15 +550,11 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
   @media (max-width: 640px) {
     .install-reference {
       width: min(100% - 2rem, 64rem);
-      padding: 48px 0 48px;
+      padding: 64px 0 48px;
     }
 
     .install-reference__cmd {
       grid-template-columns: 1fr;
-    }
-
-    .install-reference__tabs {
-      width: 100%;
     }
 
     .install-reference__tabs {

@@ -15,6 +15,8 @@
     githubHref?: string;
     /** One-liner installer command shown in the dropdown + copied by COPY. */
     installCommand?: string;
+    /** Active channel version from channel/main.json (e.g. "4.6.1"). */
+    releaseVersion?: string;
   }
 
   let {
@@ -24,6 +26,7 @@
     vcHref = 'https://github.com/vetcoders',
     githubHref = 'https://github.com/vetcoders/vibecrafted',
     installCommand = 'curl -fsSL https://vibecrafted.io/install.sh | bash',
+    releaseVersion = '',
   } = $props<Props>();
 
   type AnchorCopy = { label: string; sub: string };
@@ -192,7 +195,12 @@
         onmouseenter={openImmediately}
         onmouseleave={scheduleClose}
       >
-        <span class="v2nav__dropdown-label">ONE-LINER</span>
+        <div class="v2nav__dropdown-head">
+          <span class="v2nav__dropdown-label">{releaseVersion ? `ONE-LINER · v${releaseVersion}` : 'ONE-LINER'}</span>
+          <a class="v2nav__dropdown-link" href={`${langPrefix}/install/`}>
+            {lang === 'pl' ? 'DMG / EXE / SHA256 →' : 'DMG / EXE / SHA256 →'}
+          </a>
+        </div>
         <div class="v2nav__dropdown-cmd-row">
           <code class="v2nav__dropdown-cmd">$ {installCommand}</code>
           <button
@@ -491,6 +499,26 @@
     opacity: 1;
     transform: translateY(0);
     pointer-events: auto;
+  }
+
+  .v2nav__dropdown-head {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .v2nav__dropdown-link {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .v2nav__dropdown-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .v2nav__dropdown-label {

@@ -122,14 +122,24 @@
   }
 
   .hero__eyebrow {
-    display: block;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 400;
-    letter-spacing: 0.18em;
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--fg-on-dark-mute);
+    color: var(--accent);
     margin-bottom: 14px;
+  }
+
+  .hero__eyebrow::before {
+    content: '';
+    width: 14px;
+    height: 1px;
+    background: var(--accent);
+    flex-shrink: 0;
   }
 
   .hero__heading {

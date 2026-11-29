@@ -7,6 +7,13 @@ headingHtml: 'Where you <em class="accent-2">watch the work</em>'
 subtitle: "vc-frame is the terminal you sit in. vc-server is the same run list in a browser."
 
 shots:
+  - id: control-plane
+    src: "/assets/product/03-server-control-plane.png"
+    label: "COSTS & QUOTA"
+    windowTitle: "Vibecrafted · Costs, live quota & routing"
+    title: "Telemetry · live quota · drain routing"
+    body: "Scaled hourly activity, USD / token / burn-rate curves, live provider quota windows, and the quota-aware routing advisor over the same control plane the CLI writes. When a provider drains fast, the board flags it before your run hits a cliff."
+    alt: "Vibecrafted desktop control plane showing scaled 24h cost and activity charts, live quota windows, drain alert banner, and routing advisor"
   - id: start-here
     src: "/assets/product/02-start-here-map.png"
     label: "OPERATOR MAP"
@@ -21,13 +28,6 @@ shots:
     title: "Report · tokens · resume"
     body: "A settled run leaves a report, token counts, and a resume path. Settlement strip (f · x · n) lives with the board — not as decoration."
     alt: "vc-frame: session rail, finalized run report, Session Manager, f/x/n strip"
-  - id: control-plane
-    src: "/assets/product/03-server-control-plane.png"
-    label: "CONTROL PLANE"
-    windowTitle: "Vibecrafted server · control plane"
-    title: "Operator desk · runtime truth"
-    body: "vc-server in the browser: live runs, lifecycle decisions, transcripts, and scaffold artifacts over the same control plane the CLI writes. Read-only projection — alive / final / failed / attention come from retained snapshots, not from a dashboard's imagination."
-    alt: "Vibecrafted server control plane overview with live runs and runtime truth counters"
   - id: cockpit
     src: "/assets/product/03-vc-frame-cockpit.png"
     label: "COCKPIT"

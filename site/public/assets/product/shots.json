@@ -1,5 +1,11 @@
 [
   {
+    "id": "control-plane",
+    "src": "/assets/product/03-server-control-plane.png",
+    "label": "COSTS & QUOTA",
+    "windowTitle": "Vibecrafted · Costs, live quota & routing"
+  },
+  {
     "id": "start-here",
     "src": "/assets/product/02-start-here-map.png",
     "label": "OPERATOR MAP",

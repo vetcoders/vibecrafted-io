@@ -11,6 +11,8 @@
  * No nav/footer baked in — the page owns layout (handoff § 3.2: Nav is
  * absolute positioned inside Hero section, not a global top bar).
  */
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { ClientRouter } from "astro:transitions";
 import type { Lang } from "../lib/i18n";
 import SiteNavV2 from "../components/SiteNavV2.svelte";
@@ -93,6 +95,19 @@ const [searchDataAll, searchDataQuickstart, searchDataFaq] = hideSearch
     ]);
 
 const siteUrl = Astro.site?.href.replace(/\/$/, "") ?? "https://vibecrafted.io";
+
+let channelVersion = "";
+for (const candidate of [
+  path.join(process.cwd(), "public/channel/main.json"),
+  path.join(process.cwd(), "site/public/channel/main.json"),
+]) {
+  if (existsSync(candidate)) {
+    try {
+      const parsed = JSON.parse(readFileSync(candidate, "utf8")) as { version?: string };
+      if (parsed.version) { channelVersion = parsed.version; break; }
+    } catch { /* fallback empty */ }
+  }
+}
 const canonicalPath = Astro.url.pathname
   .replace(/\/index\.html$/, "/")
   .replace(/\.html$/, "/");
@@ -359,6 +374,7 @@ const jsonLd = JSON.stringify({
       lang={lang}
       currentPath={currentPath}
       toggleHref={toggleHref}
+      releaseVersion={channelVersion}
     />
     <main class:list={["v2-main", !hasHero && "v2-main--subpage"]}>
       <slot />
