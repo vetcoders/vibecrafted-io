@@ -64,6 +64,7 @@ const nextTitle = problemEntry.data.title as string;
             <span class="im__card-kind">{component.kind}</span>
           </header>
           <p class="im__card-what">{component.what}</p>
+          <p class="im__card-kills">{component.kills}</p>
           <footer class="im__card-lives">
             <code>{component.lives}</code>
           </footer>
@@ -244,5 +245,28 @@ const nextTitle = problemEntry.data.title as string;
     line-height: 1.65;
     color: var(--fg-on-dark);
     margin: 0;
+  }
+
+  @media (max-height: 700px), (max-width: 720px) {
+    .im {
+      grid-template-rows: auto auto auto auto;
+    }
+
+    .im__grid {
+      grid-template-rows: auto;
+      overflow: visible;
+    }
+
+    .im__card {
+      height: auto;
+      overflow: visible;
+    }
+
+    .im__card-what,
+    .im__card-kills {
+      overflow: visible;
+      display: block;
+      -webkit-line-clamp: unset;
+    }
   }
 </style>

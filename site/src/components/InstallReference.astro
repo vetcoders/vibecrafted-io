@@ -27,6 +27,7 @@ function loadChannel() {
         platforms?: Record<string, {
           exe_url?: string;
           msi_url?: string;
+          runtime_pack_url?: string;
           release_manifest_url?: string;
           authenticode?: 'signed' | 'unsigned';
         }>;
@@ -137,6 +138,12 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
             <a href={`${windows!.exe_url}.sha256`}>EXE · SHA256</a>
             {' · '}
             <a href={`${windows!.msi_url}.sha256`}>MSI · SHA256</a>
+            {windows!.runtime_pack_url && (
+              <>
+                {' · '}
+                <a href={windows!.runtime_pack_url}>Runtime Pack (.tar.gz)</a>
+              </>
+            )}
             {' · '}
             <a href={windows!.release_manifest_url}>{pl ? 'Manifest wydania' : 'Release manifest'}</a>
           </p>

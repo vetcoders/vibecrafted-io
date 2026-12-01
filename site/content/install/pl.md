@@ -15,7 +15,7 @@ components:
   - name: "vibecrafted"
     kind: "CLI · runtime"
     what: "Runtime i launchery. vibecrafted <skill> <agent> wysyła realną robotę do claude, codexa, gemini albo junie, zapisuje każdy run w control plane i rozlicza go jako f / x / n z kwitami — raport, transkrypt, pieczęć."
-    kills: "Zabija niesledzoną sesję agenta: robotę, która gdzieś się wydarzyła, zostawiła diff i nikt nie umie powiedzieć, kto co puścił i czy skończył."
+    kills: "Zabija nieśledzoną sesję agenta: robotę, która gdzieś się wydarzyła, zostawiła diff i nikt nie umie powiedzieć, kto co puścił i czy skończył."
     lives: "~/.local/bin/vibecrafted"
   - name: "loctree"
     kind: "CLI + MCP · Rust"
