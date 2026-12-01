@@ -1256,22 +1256,35 @@ await:      <span class="b">vibecrafted junie await --run-id just-260919-071328-
     return workspaces.find((s) => s.id === activeId);
   }
   function esc(s) {
-    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
-  function put(html) {
+  function putParts(...parts) {
     const d = document.createElement("div");
-    d.innerHTML = html;
+    for (const part of parts) {
+      if (part == null || part === "") continue;
+      if (Array.isArray(part)) {
+        const [cls, text] = part;
+        const span = document.createElement("span");
+        span.className = cls;
+        span.textContent = String(text);
+        d.appendChild(span);
+      } else {
+        d.appendChild(document.createTextNode(String(part)));
+      }
+    }
     term.appendChild(d);
     term.scrollTop = term.scrollHeight;
   }
   function line(t, cls) {
-    put(cls ? `<span class="${cls}">${esc(t)}</span>` : esc(t));
-  }
-  function raw(h) {
-    put(h);
+    putParts(cls ? [cls, t] : String(t));
   }
   function prompt_(c) {
-    put(`<span class="a bold">❯</span> ${esc(c)}`);
+    putParts(["a bold", "❯"], " " + c);
   }
 
   /* ── Organs ── */
@@ -1352,7 +1365,7 @@ await:      <span class="b">vibecrafted junie await --run-id just-260919-071328-
       let faces = "";
       if (on) {
         faces = `<button type="button" class="face" data-organ="overview">· Overview</button>`;
-        faces += `<button type="button" class="face" data-organ="agents">· Agents${s.agents.length ? ` ·${s.agents.join("·")} +${s.agents.length - 1}` : " ·none"}</button>`;
+        faces += `<button type="button" class="face" data-organ="agents">· Agents${s.agents.length ? ` ·${s.agents.map(esc).join("·")} +${s.agents.length - 1}` : " ·none"}</button>`;
         faces += `<button type="button" class="face" data-organ="shell">· Shell${s.proc ? ` · ◉ ❯_ ${processSpinner()} ${esc(processLabel(s.proc))}` : ""}</button>`;
       }
       el.insertAdjacentHTML(
@@ -1388,10 +1401,10 @@ await:      <span class="b">vibecrafted junie await --run-id just-260919-071328-
     }
     const s = current();
     if (!s) return;
-    const mid = [s.name];
-    if (s.pr && s.pr !== "—") mid.push(`<span class="a">${s.pr}</span>`);
-    if (s.branch) mid.push(`⎇${s.branch}`);
-    if (s.diff) mid.push(`<span class="a">${s.diff}</span>`);
+    const mid = [esc(s.name)];
+    if (s.pr && s.pr !== "—") mid.push(`<span class="a">${esc(s.pr)}</span>`);
+    if (s.branch) mid.push(`⎇${esc(s.branch)}`);
+    if (s.diff) mid.push(`<span class="a">${esc(s.diff)}</span>`);
     $("#ws-projection").innerHTML = mid.join(" · ");
   }
 
@@ -1453,7 +1466,7 @@ await:      <span class="b">vibecrafted junie await --run-id just-260919-071328-
     <div class="ov-card"><span class="ov-k">Dispatched runs</span><div class="ov-v">${
       runs
         .filter((r) => r.wsId === s.id)
-        .map((r) => `${r.agent}/${r.skill} — ${r.state}`)
+        .map((r) => `${esc(r.agent)}/${esc(r.skill)} — ${esc(r.state)}`)
         .join("<br>") || '<span class="d">none in this session</span>'
     }</div></div>
     <div class="ov-card"><span class="ov-k">Dispatch one</span><div class="ov-v d"><button type="button" id="new-agent">New demo agent →</button> <span class="b">opens this workspace's Shell with a draft</span></div></div>`;
@@ -1627,49 +1640,59 @@ await:      <span class="b">vibecrafted junie await --run-id just-260919-071328-
   };
 
   function startRun(skill, agent, promptTxt) {
+    const safeSkill =
+      Object.keys(SKILLS).find((k) => k === skill) ||
+      MODES.find((m) => m === skill) ||
+      "justdo";
+    const safeAgent = AGENTS.find((a) => a === agent) || "claude";
     const id = nowId();
     const run = {
       id,
-      agent,
-      skill,
+      agent: safeAgent,
+      skill: safeSkill,
       state: "launching",
       t0: Date.now(),
       lines: [],
       wsId: activeId,
-      report: `reports/${skill}/${id}_report.md`,
+      report: `reports/${safeSkill}/${id}_report.md`,
     };
     runs.push(run);
     const s = current();
     if (s) {
       s.group = "live";
-      s.agent = agent;
+      s.agent = safeAgent;
       s.time = clockNow();
-      s.proc = `❯_ ${agent} · ${skill}`;
-      if (!s.agents.includes(agent)) s.agents.push(agent);
+      s.proc = `❯_ ${safeAgent} · ${safeSkill}`;
+      if (!s.agents.includes(safeAgent)) s.agents.push(safeAgent);
     }
     render();
-    raw(
-      `<span class="d">==================== VIBECRAFTED LAUNCH RECEIPT ====================</span>`,
-    );
+    putParts([
+      "d",
+      "==================== VIBECRAFTED LAUNCH RECEIPT ====================",
+    ]);
     line(`run_id:     ${id}`);
-    line(`agent:      ${agent}`);
-    line(`skill:      ${skill}`);
+    line(`agent:      ${safeAgent}`);
+    line(`skill:      ${safeSkill}`);
     line(`workspace:  ${current().name}`);
     line(`status:     launching`);
     line(`report:     ~/.vibecrafted/artifacts/…/${run.report}`);
-    raw(
-      `observe:    <span class="b">vibecrafted ${agent} observe --run-id ${id}</span>`,
+    putParts(
+      "observe:    ",
+      ["b", `vibecrafted ${safeAgent} observe --run-id ${id}`],
     );
-    raw(
-      `await (ARM NOW, supervisor-side): <span class="b">vibecrafted ${agent} await --run-id ${id}</span>`,
+    putParts(
+      "await (ARM NOW, supervisor-side): ",
+      ["b", `vibecrafted ${safeAgent} await --run-id ${id}`],
     );
-    raw(
-      `<span class="d">=====================================================================</span>`,
-    );
-    raw(
-      `<span class="d">watch the rail: ❖ Active runs in Operator Frame just ticked.</span>`,
-    );
-    const chat = CHATTER[skill] || CHATTER.generic;
+    putParts([
+      "d",
+      "=====================================================================",
+    ]);
+    putParts([
+      "d",
+      "watch the rail: ❖ Active runs in Operator Frame just ticked.",
+    ]);
+    const chat = CHATTER[safeSkill] || CHATTER.generic;
     let step = 0;
     run.timer = setInterval(() => {
       if (step === 0) {
@@ -1685,8 +1708,13 @@ await:      <span class="b">vibecrafted junie await --run-id just-260919-071328-
         if (s2) {
           s2.proc = "";
         }
-        raw(
-          `<span class="d">[${run.id}]</span> <span class="g">report_validated</span> — settlement <span class="${run.settle === "f" ? "g" : "y"}">${run.settle}</span> · raport: ${run.report}`,
+        putParts(
+          ["d", `[${run.id}]`],
+          " ",
+          ["g", "report_validated"],
+          " — settlement ",
+          [run.settle === "f" ? "g" : "y", run.settle],
+          ` · raport: ${run.report}`,
         );
       }
       paintRail();
@@ -1695,44 +1723,82 @@ await:      <span class="b">vibecrafted junie await --run-id just-260919-071328-
     if (promptTxt) run.lines.push(`prompt: ${promptTxt}`);
   }
 
-  const HELP = `<span class="c bold">⚒  𝚅𝚒𝚋𝚎𝚌𝚛𝚊𝚏𝚝𝚎𝚍. 4.3.1+b85bfd13</span> — release engine for AI-developed software
-<span class="d">─────────────────────────────────────────</span>
-<span class="d">Frame anatomy: rail góra = host (Operator Frame, pinned) · rail dół = guests (Workspaces) · organy gościa: Overview / Agents / Shell · Voc = konsola hosta · ⿻ Panels = warstwa rozmów [Global|Project]</span>
-
-Usage:
-  vibecrafted &lt;command&gt; [args]
-  vibecrafted &lt;skill&gt; &lt;agent&gt; [-p &lt;prompt&gt; | -f &lt;file&gt;]
-
-Commands:
-  <span class="b">init [agent]</span>         Orient an agent in this repo
-  <span class="b">&lt;skill&gt; &lt;agent&gt;</span>      Run a workflow with an agent
-  <span class="b">resume &lt;agent&gt;</span>       Continue a stopped run or provider session
-  <span class="b">status</span> · <span class="b">doctor</span> · <span class="b">receipt</span> · <span class="b">update</span> · <span class="b">uninstall</span>
-  <span class="b">dashboard</span> · <span class="b">loop</span> · <span class="b">cron</span> · <span class="b">dispatch</span> · <span class="b">server</span> · <span class="b">gui</span> · <span class="b">tui</span>
-
-Ship cycle:
-  <span class="c">scaffold → implement → review → workflow → followup → marbles → audit → polarize → dou → hydrate → release</span>
-
-Agents:  ${AGENTS.join(" · ")}
-Spróbuj: <span class="b">workflow kimi -p "Ship dark mode"</span> · <span class="b">marbles claude -p "loop until clean"</span> · <span class="b">help marbles</span>`;
+  function renderHelp() {
+    putParts(
+      ["c bold", "⚒  𝚅𝚒𝚋𝚎𝚌𝚛𝚊𝚏𝚝𝚎𝚍. 4.3.1+b85bfd13"],
+      " — release engine for AI-developed software\n",
+      ["d", "─────────────────────────────────────────"],
+      "\n",
+      [
+        "d",
+        "Frame anatomy: rail góra = host (Operator Frame, pinned) · rail dół = guests (Workspaces) · organy gościa: Overview / Agents / Shell · Voc = konsola hosta · ⿻ Panels = warstwa rozmów [Global|Project]",
+      ],
+      "\n\nUsage:\n  vibecrafted <command> [args]\n  vibecrafted <skill> <agent> [-p <prompt> | -f <file>]\n\nCommands:\n  ",
+      ["b", "init [agent]"],
+      "         Orient an agent in this repo\n  ",
+      ["b", "<skill> <agent>"],
+      "      Run a workflow with an agent\n  ",
+      ["b", "resume <agent>"],
+      "       Continue a stopped run or provider session\n  ",
+      ["b", "status"],
+      " · ",
+      ["b", "doctor"],
+      " · ",
+      ["b", "receipt"],
+      " · ",
+      ["b", "update"],
+      " · ",
+      ["b", "uninstall"],
+      "\n  ",
+      ["b", "dashboard"],
+      " · ",
+      ["b", "loop"],
+      " · ",
+      ["b", "cron"],
+      " · ",
+      ["b", "dispatch"],
+      " · ",
+      ["b", "server"],
+      " · ",
+      ["b", "gui"],
+      " · ",
+      ["b", "tui"],
+      "\n\nShip cycle:\n  ",
+      [
+        "c",
+        "scaffold → implement → review → workflow → followup → marbles → audit → polarize → dou → hydrate → release",
+      ],
+      `\n\nAgents:  ${AGENTS.join(" · ")}\nSpróbuj: `,
+      ["b", 'workflow kimi -p "Ship dark mode"'],
+      " · ",
+      ["b", 'marbles claude -p "loop until clean"'],
+      " · ",
+      ["b", "help marbles"],
+    );
+  }
 
   function helpTopic(t) {
-    if (SKILLS[t]) {
+    if (Object.hasOwn(SKILLS, t)) {
       const [rw, v] = SKILLS[t];
-      raw(
-        `<span class="c bold">⚒  ${t}</span>\n<span class="d">─────────────────────────────</span>\n  version ${v} · <span class="${rw === "READ" ? "g" : "c"}">${rw}</span>\nUsage:\n  vibecrafted ${t} &lt;${AGENTS.join("|")}&gt; [flags]\n  vc-${t} &lt;agent&gt; [flags]${FLOWS[t] ? `\nFlow:\n  ${FLOWS[t]}` : ""}\nFlags: -p/--prompt · -f/--file · --prompt-stdin · --runtime · --root · --model · --json${t === "marbles" ? " · --count · --depth\nControls: pause stop resume session inspect delete gc" : ""}`,
+      putParts(
+        ["c bold", `⚒  ${t}`],
+        "\n",
+        ["d", "─────────────────────────────"],
+        `\n  version ${v} · `,
+        [rw === "READ" ? "g" : "c", rw],
+        `\nUsage:\n  vibecrafted ${t} <${AGENTS.join("|")}> [flags]\n  vc-${t} <agent> [flags]${Object.hasOwn(FLOWS, t) ? `\nFlow:\n  ${FLOWS[t]}` : ""}\nFlags: -p/--prompt · -f/--file · --prompt-stdin · --runtime · --root · --model · --json${t === "marbles" ? " · --count · --depth\nControls: pause stop resume session inspect delete gc" : ""}`,
       );
       return;
     }
     const T = {
-      resume: `Usage:\n  vibecrafted resume &lt;agent&gt; --run-id work-… | --session &lt;uuid&gt; | (AICX 48h pack)\nNigdy work-* do --session. --fork-session tylko claude.`,
+      resume: `Usage:\n  vibecrafted resume <agent> --run-id work-… | --session <uuid> | (AICX 48h pack)\nNigdy work-* do --session. --fork-session tylko claude.`,
       uninstall: `Usage:\n  vibecrafted uninstall [--dry-run]\nInwentarz → restore kit → cięcie. Dry-run znaczy suchy. Serio.`,
       server: `Usage:\n  vibecrafted server [start|stop|status|open|doctor] [--port 3024]\n  vibecrafted server service [install|start|stop|status|uninstall]`,
-      dispatch: `Usage:\n  vibecrafted dispatch &lt;plan.dispatch.toml&gt; [--doctor|--dry-run|--json|--resume]\n  vibecrafted dispatch run --run-id … -- &lt;cmd&gt;`,
+      dispatch: `Usage:\n  vibecrafted dispatch <plan.dispatch.toml> [--doctor|--dry-run|--json|--resume]\n  vibecrafted dispatch run --run-id … -- <cmd>`,
       loop: `Usage:\n  vibecrafted loop start --prompt "…" [--completion-promise READY]\n  vibecrafted loop next | status | complete | await-run --run-id … --then-cmd '…'`,
     };
-    if (T[t]) {
-      raw(`<span class="c bold">⚒  ${t}</span>\n${T[t]}`);
+    if (Object.hasOwn(T, t)) {
+      putParts(["c bold", `⚒  ${t}`], `\n${T[t]}`);
       return;
     }
     line(`Brak topicu "${t}" w symulatorze.`, "d");
@@ -1744,15 +1810,20 @@ Spróbuj: <span class="b">workflow kimi -p "Ship dark mode"</span> · <span clas
       return;
     }
     runs.forEach((r) => {
-      const st =
+      const stPart =
         r.state === "report_validated"
-          ? `<span class="g">${r.state}</span>`
+          ? ["g", r.state]
           : r.state === "active"
-            ? `<span class="c">active</span>`
-            : `<span class="d">${r.state}</span>`;
-      raw(
-        `  ${r.id}  ${r.agent.padEnd(6)}  ${r.skill.padEnd(10)}  ${st}${r.settle ? `  <span class="${r.settle === "f" ? "g" : "y"}">${r.settle}</span>` : ""}`,
-      );
+            ? ["c", "active"]
+            : ["d", r.state];
+      const parts = [
+        `  ${r.id}  ${r.agent.padEnd(6)}  ${r.skill.padEnd(10)}  `,
+        stPart,
+      ];
+      if (r.settle) {
+        parts.push("  ", [r.settle === "f" ? "g" : "y", r.settle]);
+      }
+      putParts(...parts);
     });
   }
   function findRun(args) {
@@ -1792,7 +1863,7 @@ Spróbuj: <span class="b">workflow kimi -p "Ship dark mode"</span> · <span clas
       return;
     }
     if (c === "help" || c === "--help" || c === "-h") {
-      a[1] && a[1] !== "--all" ? helpTopic(a[1]) : raw(HELP);
+      a[1] && a[1] !== "--all" ? helpTopic(a[1]) : renderHelp();
       return;
     }
     if (c === "version") {
@@ -1808,19 +1879,26 @@ Spróbuj: <span class="b">workflow kimi -p "Ship dark mode"</span> · <span clas
       return;
     }
     if (c === "receipt") {
-      raw(
-        `vetcoders/vibecrafted → stack/command-bridge-on-pr-96 @ <span class="a">b85bfd13</span> · dirty=no · installed=0abea9ea <span class="y">SOURCE_AHEAD_OF_INSTALLED</span>`,
+      putParts(
+        "vetcoders/vibecrafted → stack/command-bridge-on-pr-96 @ ",
+        ["a", "b85bfd13"],
+        " · dirty=no · installed=0abea9ea ",
+        ["y", "SOURCE_AHEAD_OF_INSTALLED"],
       );
       return;
     }
     if (c === "uninstall" || c === "remove") {
       if (a.includes("--dry-run")) {
-        raw(
-          `<span class="bold">𝚅𝚒𝚋𝚎𝚌𝚛𝚊𝚏𝚝𝚎𝚍. Uninstall</span>\n\nManaged teardown inventory:\n  remove   shared-skill: …/skills/vc-agents  <span class="d">(+31 dalszych)</span>\n  remove   runtime-data: releases · providers · server · active.json\n  preserve operator-data: artifacts · control_plane · logs\n\n<span class="g">Dry run — nic nie usunięto, zero backupu.</span>`,
+        putParts(
+          ["bold", "𝚅𝚒𝚋𝚎𝚌𝚛𝚊𝚏𝚝𝚎𝚍. Uninstall"],
+          "\n\nManaged teardown inventory:\n  remove   shared-skill: …/skills/vc-agents  ",
+          ["d", "(+31 dalszych)"],
+          "\n  remove   runtime-data: releases · providers · server · active.json\n  preserve operator-data: artifacts · control_plane · logs\n\n",
+          ["g", "Dry run — nic nie usunięto, zero backupu."],
         );
         return;
       }
-      raw(`<span class="r">✗</span> Simulator refuses a wet uninstall.`);
+      putParts(["r", "✗"], " Simulator refuses a wet uninstall.");
       return;
     }
     if (c === "dashboard" || c === "start") {
@@ -1832,26 +1910,25 @@ Spróbuj: <span class="b">workflow kimi -p "Ship dark mode"</span> · <span clas
       return;
     }
     if (c === "init" && (!a[1] || AGENTS.includes(a[1]))) {
-      raw(
-        `<span class="a">⚒</span> init ${a[1] || "claude"}: perception (loct context — czytaj DO KOŃCA) → intentions (aicx intents) → ground truth (repo-full)\n<span class="d">Orientacja, nie pipeline. Ślepy start = process failure.</span>`,
+      putParts(
+        ["a", "⚒"],
+        ` init ${a[1] || "claude"}: perception (loct context — czytaj DO KOŃCA) → intentions (aicx intents) → ground truth (repo-full)\n`,
+        ["d", "Orientacja, nie pipeline. Ślepy start = process failure."],
       );
       return;
     }
     if (AGENTS.includes(c)) {
       const m = a[1];
       if (!m || !MODES.includes(m)) {
-        raw(`Modes for ${c}: ${MODES.join(" · ")}`);
+        line(`Modes for ${c}: ${MODES.join(" · ")}`);
         return;
       }
       if (m === "observe") {
         const r = findRun(a);
         r
-          ? raw(
-              `<span class="d">[${r.id}] tail:</span>\n` +
-                r.lines
-                  .slice(-4)
-                  .map((l) => "  " + esc(l))
-                  .join("\n"),
+          ? putParts(
+              ["d", `[${r.id}] tail:`],
+              "\n" + r.lines.slice(-4).map((l) => "  " + l).join("\n"),
             )
           : line("Brak runów.", "d");
         return;
@@ -1869,8 +1946,10 @@ Spróbuj: <span class="b">workflow kimi -p "Ship dark mode"</span> · <span clas
         const iv = setInterval(() => {
           if (r.state === "report_validated") {
             clearInterval(iv);
-            raw(
-              `<span class="g">await:</span> ${r.id} → report_validated · settlement <span class="${r.settle === "f" ? "g" : "y"}">${r.settle}</span>`,
+            putParts(
+              ["g", "await:"],
+              ` ${r.id} → report_validated · settlement `,
+              [r.settle === "f" ? "g" : "y", r.settle],
             );
           }
         }, 600);
@@ -1882,8 +1961,10 @@ Spróbuj: <span class="b">workflow kimi -p "Ship dark mode"</span> · <span clas
           clearInterval(r.timer);
           r.state = "stopped";
           paintRail();
-          raw(
-            `<span class="y">TERM</span> → ${r.id} stopped. Restart tylko jako NOWY tracked job: <span class="b">${c} resume --run-id ${r.id}</span>`,
+          putParts(
+            ["y", "TERM"],
+            ` → ${r.id} stopped. Restart tylko jako NOWY tracked job: `,
+            ["b", `${c} resume --run-id ${r.id}`],
           );
         } else line("Nie ma czego stopować.", "d");
         return;
@@ -1898,10 +1979,10 @@ Spróbuj: <span class="b">workflow kimi -p "Ship dark mode"</span> · <span clas
       startRun(m === "prompt" ? "justdo" : m, c, a.slice(2).join(" "));
       return;
     }
-    if (SKILLS[c]) {
+    if (Object.hasOwn(SKILLS, c)) {
       const ag = AGENTS.includes(a[1]) ? a[1] : null;
       if (!ag) {
-        raw(`Usage: vibecrafted ${c} &lt;${AGENTS.join("|")}&gt; [-p "…"]`);
+        line(`Usage: vibecrafted ${c} <${AGENTS.join("|")}> [-p "…"]`);
         return;
       }
       if (
@@ -1926,8 +2007,11 @@ Spróbuj: <span class="b">workflow kimi -p "Ship dark mode"</span> · <span clas
       return;
     }
     if (c === "server") {
-      raw(
-        `server ${a[1] || "status"}: <span class="g">●</span> io.vetcoders.vibecrafted.server enabled · port 3024 <span class="d">(symulacja)</span>`,
+      putParts(
+        `server ${a[1] || "status"}: `,
+        ["g", "●"],
+        " io.vetcoders.vibecrafted.server enabled · port 3024 ",
+        ["d", "(symulacja)"],
       );
       return;
     }
@@ -1948,8 +2032,11 @@ Spróbuj: <span class="b">workflow kimi -p "Ship dark mode"</span> · <span clas
       helpTopic(c === "ship" ? "loop" : c);
       return;
     }
-    raw(
-      `<span class="a">⚒</span>  "${esc(c)}" is not in the command deck.\n  Try <span class="b">help</span> for the current surface.`,
+    putParts(
+      ["a", "⚒"],
+      `  "${c}" is not in the command deck.\n  Try `,
+      ["b", "help"],
+      " for the current surface.",
     );
   }
 
@@ -1977,7 +2064,7 @@ Spróbuj: <span class="b">workflow kimi -p "Ship dark mode"</span> · <span clas
       const pool =
         parts.length <= 1
           ? DECK
-          : SKILLS[parts[0]] || ["init", "resume"].includes(parts[0])
+          : Object.hasOwn(SKILLS, parts[0]) || ["init", "resume"].includes(parts[0])
             ? AGENTS
             : AGENTS.includes(parts[0])
               ? MODES
