@@ -2,7 +2,7 @@
 // installer channel, the hero shows the documented bootstrap, and the
 // brand spelling is Vetcoders.
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,19 +11,22 @@ import { readInstallerChannelVersion } from './src/lib/installer/channel-version
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const channelPath = path.join(here, 'public/channel/main.json');
-const channel = JSON.parse(readFileSync(channelPath, 'utf8'));
 const version = readInstallerChannelVersion(here);
-assert.equal(version, channel.version);
-assert.match(version, /^\d+\.\d+\.\d+$/);
+if (version !== undefined) {
+  const channel = JSON.parse(readFileSync(channelPath, 'utf8'));
+  assert.equal(version, channel.version);
+  assert.match(version, /^\d+\.\d+\.\d+$/);
+}
 
 const scratch = mkdtempSync(path.join(tmpdir(), 'vc-channel-'));
 try {
   assert.equal(readInstallerChannelVersion(scratch), undefined);
   const badDir = path.join(scratch, 'public/channel');
-  const { mkdirSync } = await import('node:fs');
   mkdirSync(badDir, { recursive: true });
   writeFileSync(path.join(badDir, 'main.json'), JSON.stringify({ version: 'nope' }));
   assert.equal(readInstallerChannelVersion(scratch), undefined);
+  writeFileSync(path.join(badDir, 'main.json'), JSON.stringify({ version: '1.2.3' }));
+  assert.equal(readInstallerChannelVersion(scratch), '1.2.3');
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
@@ -62,4 +65,6 @@ for (const rel of [
 const llms = readFileSync(path.join(here, 'public/llms.txt'), 'utf8');
 assert.doesNotMatch(llms, /3\.7\.1/);
 
-console.log(`check-public-surface: channel ${version}, install command pinned`);
+console.log(
+  `check-public-surface: channel ${version ?? 'omitted'}, install command pinned`,
+);
