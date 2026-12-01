@@ -26,17 +26,17 @@ cards:
     items:
       - "macOS albo Linux"
       - "Git, Python 3.10+ i <code>make</code>"
-      - "Co najmniej jeden runtime: Codex, Claude albo Gemini"
+      - "Co najmniej jeden runtime: Claude, Codex albo Cursor"
       - "Wymagane fundamenty: loctree i aicx"
       - "Zalecane narzędzia dowodowe: prview i ScreenScribe"
 
   - kicker: "Po instalacji"
     title: "Co dostajesz po instalacji"
     items:
-      - "Centralny magazyn skilli w <code>$VIBECRAFTED_ROOT/.vibecrafted/skills/</code>"
-      - "Artefakty pogrupowane według repozytorium i daty w <code>$VIBECRAFTED_ROOT/.vibecrafted/artifacts/</code>"
-      - "Helpery shellowe do uruchamiania agentów, obserwacji sesji, Marbles, DoU, Hydrate i Release"
-      - "Lokalną kopię frameworka w <code>$VIBECRAFTED_ROOT/.vibecrafted/tools/</code>"
+      - "Wersjonowane generacje runtime i skille w <code>${XDG_DATA_HOME:-$HOME/.local/share}/vibecrafted/tools/</code>"
+      - "Artefakty pogrupowane według repozytorium i daty w <code>${VIBECRAFTED_HOME:-$HOME/.vibecrafted}/artifacts/</code>"
+      - "Helpery shellowe w <code>${XDG_CONFIG_HOME:-$HOME/.config}/vibecrafted/shell/vc-skills.sh</code>"
+      - "Stan control plane i historię uruchomień w <code>${VIBECRAFTED_HOME:-$HOME/.vibecrafted}/</code>"
 
 # Bottom canonical-sources link list.
 links:

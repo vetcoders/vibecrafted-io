@@ -135,7 +135,7 @@ export const pl = {
       mid: "",
       accent: "Dowód rozstrzyga.",
     },
-    body: 'Duett weterynarzy zbudował to, czego brakowało agentom: wizję struktury, trwałą intencję i usta, które postują — z codziennym dowodem i listą tego, co nadal pada.<code>loct impact · aicx search · /vc grok send · vc justdo</code>',
+    body: "Duett weterynarzy zbudował to, czego brakowało agentom: wizję struktury, trwałą intencję i usta, które postują — z codziennym dowodem i listą tego, co nadal pada.<code>loct impact · aicx search · /vc grok send · vc justdo</code>",
     ctaPrimary: "INSTALUJ",
     ctaSecondary: "SPRÓBUJ",
     telemetry: {
@@ -340,7 +340,7 @@ flowchart LR
           items: [
             "macOS albo Linux",
             "Git, Python 3.10+ i <code>make</code>",
-            "Co najmniej jeden runtime: Codex, Claude albo Gemini",
+            "Co najmniej jeden runtime: Claude, Codex albo Cursor",
             "Wymagane fundamenty: loctree i aicx",
             "Zalecane narzędzia dowodowe: prview i ScreenScribe",
           ],
@@ -349,10 +349,10 @@ flowchart LR
           kicker: "Po instalacji",
           title: "Co dostajesz po instalacji",
           items: [
-            "Centralny magazyn skilli w <code>$VIBECRAFTED_ROOT/.vibecrafted/skills/</code>",
-            "Artefakty pogrupowane według repozytorium i daty w <code>$VIBECRAFTED_ROOT/.vibecrafted/artifacts/</code>",
-            "Helpery shellowe do uruchamiania agentów, obserwacji sesji, Marbles, DoU, Hydrate i Release",
-            "Lokalną kopię frameworka w <code>$VIBECRAFTED_ROOT/.vibecrafted/tools/</code>",
+            "Wersjonowane generacje runtime i skille w <code>${XDG_DATA_HOME:-$HOME/.local/share}/vibecrafted/tools/</code>",
+            "Artefakty pogrupowane według repozytorium i daty w <code>${VIBECRAFTED_HOME:-$HOME/.vibecrafted}/artifacts/</code>",
+            "Helpery shellowe w <code>${XDG_CONFIG_HOME:-$HOME/.config}/vibecrafted/shell/vc-skills.sh</code>",
+            "Stan control plane i historię uruchomień w <code>${VIBECRAFTED_HOME:-$HOME/.vibecrafted}/</code>",
           ],
         },
       ],
@@ -400,7 +400,7 @@ flowchart LR
           kicker: "Krok 3",
           title: "Wejdź do właściwego repo",
           body: "Przejdź do projektu, nad którym naprawdę chcesz pracować, i pozwól agentowi najpierw poznać kontekst: historię, strukturę oraz bramki jakości.",
-          command: "cd $VIBECRAFTED_ROOT/twoj-projekt\nvibecrafted init claude",
+          command: "cd ~/projects/twoj-projekt\nvibecrafted init claude",
           note: "<code>vibecrafted init</code> zakotwicza pracę w realnym repo, zanim agent zacznie cokolwiek zmieniać.",
         },
         {
@@ -418,7 +418,7 @@ flowchart LR
           title: "Uruchom kilka modeli równolegle",
           body: "Gdy jedno podejście to za mało, możesz rozdzielić pracę między modele. Jeden może robić research, drugi implementować, trzeci sprawdzić alternatywną ścieżkę.",
           command:
-            "vibecrafted codex implement .vibecrafted/plans/my-plan.md\nvibecrafted claude research .vibecrafted/plans/my-plan.md\nvibecrafted gemini implement .vibecrafted/plans/my-plan.md",
+            "vibecrafted implement codex .vibecrafted/plans/my-plan.md\nvibecrafted research claude .vibecrafted/plans/my-plan.md\nvibecrafted implement cursor .vibecrafted/plans/my-plan.md",
           note: "To nie jest pokaz siły. To sposób na porównanie wyników i zebranie trwałych artefaktów z pracy równoległej.",
         },
         {
@@ -458,15 +458,15 @@ flowchart LR
             {
               open: true,
               questionHtml:
-                "Dlaczego 𝚅𝚒𝚋𝚎𝚌𝚛𝚊𝚏𝚝𝚎𝚍. instaluje się do <code>$VIBECRAFTED_ROOT/.vibecrafted/</code>, a nie do <code>$HOME/.agents/</code>?",
+                "Dlaczego 𝚅𝚒𝚋𝚎𝚌𝚛𝚊𝚏𝚝𝚎𝚍. instaluje się do <code>~/.local/share/vibecrafted/</code> i <code>$VIBECRAFTED_HOME</code>, a nie do <code>$HOME/.agents/</code>?",
               answerHtml:
-                "<code>$VIBECRAFTED_ROOT/.vibecrafted/</code> to wspólne miejsce pracy całego systemu. Katalogi agentów tylko się do niego odwołują. Dzięki temu logika, artefakty i skrypty pomocnicze nie rozchodzą się po różnych folderach.",
+                "<code>${XDG_DATA_HOME:-$HOME/.local/share}/vibecrafted/</code> przechowuje zainstalowane generacje runtime, a <code>${VIBECRAFTED_HOME:-$HOME/.vibecrafted}/</code> trzyma zmienny stan, artefakty i historię control plane. Katalogi agentów są wyłącznie widokami lub symlinkami — nigdy drugim źródłem prawdy.",
             },
             {
               questionHtml:
                 "Czy mogę zainstalować 𝚅𝚒𝚋𝚎𝚌𝚛𝚊𝚏𝚝𝚎𝚍. bez edycji konfiguracji shella?",
               answerHtml:
-                "Tak. W trybie interaktywnym możesz pominąć instalację helperów. Jeśli chcesz użyć ich tylko w bieżącej sesji, załaduj ręcznie <code>${XDG_CONFIG_HOME:-$HOME/.config}/vetcoders/vc-skills.sh</code>.",
+                "Tak. W trybie interaktywnym możesz pominąć instalację helperów. Jeśli chcesz użyć ich tylko w bieżącej sesji, załaduj ręcznie <code>${XDG_CONFIG_HOME:-$HOME/.config}/vibecrafted/shell/vc-skills.sh</code>.",
             },
             {
               questionHtml:
@@ -489,7 +489,7 @@ flowchart LR
               open: true,
               questionHtml: "Jaka jest różnica między skillem a agentem?",
               answerHtml:
-                "Agent to wykonawca, na przykład Codex, Claude albo Gemini. Skill to zestaw zasad, instrukcji i kontekstu, który mówi agentowi, jak ma pracować na danym etapie.",
+                "Agent to wykonawca, na przykład Claude, Codex albo Cursor. Skill to zestaw zasad, instrukcji i kontekstu, który mówi agentowi, jak ma pracować na danym etapie.",
             },
             {
               questionHtml:
@@ -532,7 +532,7 @@ flowchart LR
             },
             {
               questionHtml:
-                "Co znajduje się w <code>$VIBECRAFTED_ROOT/.vibecrafted/artifacts/</code>?",
+                "Co znajduje się w <code>${VIBECRAFTED_HOME:-$HOME/.vibecrafted}/artifacts/</code>?",
               answerHtml:
                 "Tam trafiają plany, raporty, transkrypty i metadane z większych uruchomień. Dzięki temu praca agentów zostawia trwały ślad i nie znika w historii terminala.",
             },

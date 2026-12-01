@@ -15,7 +15,7 @@
 steps:
   - kicker: "Krok 1"
     title: "Zainstaluj 𝚅𝚒𝚋𝚎𝚌𝚛𝚊𝚏𝚝𝚎𝚍. lokalnie"
-    body: "Użyj publicznej ścieżki bootstrapu. Tworzy kopię w <code>$VIBECRAFTED_ROOT/.vibecrafted/tools</code> i trzyma ten sam stan instalacji co automatyzacja. Jeśli wolisz instalator z przeglądarki, użyj <code>make vibecrafted</code> w repo."
+    body: "Użyj publicznej ścieżki bootstrapu. Tworzy wersjonowaną generację runtime w <code>${XDG_DATA_HOME:-$HOME/.local/share}/vibecrafted/tools/</code> i trzyma ten sam stan instalacji co automatyzacja. Jeśli wolisz instalator z przeglądarki, użyj <code>make vibecrafted</code> w repo."
     command: "curl -fsSL https://vibecrafted.io/install.sh | bash"
     note: "Bezpośredniej ścieżki <code>| bash</code> używaj tylko wtedy, gdy celowo wybierasz compact automation zamiast guided kickoffu."
 
@@ -29,7 +29,7 @@ steps:
     title: "Wejdź w realne repo"
     body: "Wejdź do repo, które naprawdę ma znaczenie, i pozwól agentowi załadować historię, strukturę i bramki jakości, zanim cokolwiek zmieni."
     command: |
-      cd $VIBECRAFTED_ROOT/twoj-projekt
+      cd ~/projects/twoj-projekt
       vibecrafted init claude
     note: "<code>vibecrafted init</code> czyta historię, mapuje strukturę i uruchamia bramki jakości, zanim zacznie się implementacja."
 
@@ -45,9 +45,9 @@ steps:
     title: "Uruchom flotę, gdy jeden model nie wystarcza"
     body: "Ta ścieżka służy do pracy równoległej i zostawia trwałe artefakty. Chodzi o realne porównanie wyników, nie o pokaz."
     command: |
-      vibecrafted codex implement .vibecrafted/plans/my-plan.md
-      vibecrafted claude research .vibecrafted/plans/my-plan.md
-      vibecrafted gemini implement .vibecrafted/plans/my-plan.md
+      vibecrafted implement codex .vibecrafted/plans/my-plan.md
+      vibecrafted research claude .vibecrafted/plans/my-plan.md
+      vibecrafted implement cursor .vibecrafted/plans/my-plan.md
     note: "To są wygodne powierzchnie launchera. Przenośny kontrakt oparty o skrypty spawn jest opisany w kontrakcie runtime."
 
   - kicker: "Krok 6"

@@ -15,7 +15,7 @@
 steps:
   - kicker: "Step 1"
     title: "Install the framework"
-    body: "Use the public bootstrap path. It stages a local snapshot under <code>$VIBECRAFTED_ROOT/.vibecrafted/tools/</code> and keeps the same install truth as automation. If you want the browser-guided installer, use <code>make vibecrafted</code> in the repo."
+    body: "Use the public bootstrap path. It stages a versioned runtime generation under <code>${XDG_DATA_HOME:-$HOME/.local/share}/vibecrafted/tools/</code> and keeps the same install truth as automation. If you want the browser-guided installer, use <code>make vibecrafted</code> in the repo."
     command: "curl -fsSL https://vibecrafted.io/install.sh | bash"
     note: "Use the direct <code>| bash</code> path only when you already want compact automation instead of the guided kickoff."
 
@@ -29,7 +29,7 @@ steps:
     title: "Bootstrap context inside a real repo"
     body: "Move into the project you actually care about, then give the agent the prompt that forces context gathering before edits."
     command: |
-      cd $VIBECRAFTED_ROOT/your-project
+      cd ~/projects/your-project
       vibecrafted init claude
     note: "<code>vibecrafted init</code> is the main front door. It reads history, maps structure, and runs quality gates before implementation starts."
 
@@ -45,9 +45,9 @@ steps:
     title: "Spawn the fleet when one model is not enough"
     body: "External agent helpers are there for parallel fieldwork and durable artifacts, not for theatre."
     command: |
-      vibecrafted codex implement .vibecrafted/plans/my-plan.md
-      vibecrafted claude research .vibecrafted/plans/my-plan.md
-      vibecrafted gemini implement .vibecrafted/plans/my-plan.md
+      vibecrafted implement codex .vibecrafted/plans/my-plan.md
+      vibecrafted research claude .vibecrafted/plans/my-plan.md
+      vibecrafted implement cursor .vibecrafted/plans/my-plan.md
     note: "These are the friendly launcher surfaces. The portable spawn-script contract lives in the Runtime Contract."
 
   - kicker: "Step 6"

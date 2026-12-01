@@ -26,17 +26,17 @@ cards:
     items:
       - "macOS or Linux"
       - "Git, Python 3.10+, and <code>make</code>"
-      - "One or more agent CLIs: Codex, Claude, or Gemini"
+      - "One or more agent CLIs: Claude, Codex, or Cursor"
       - "Required foundations: loctree and aicx"
       - "Recommended evidence tools: prview and ScreenScribe"
 
   - kicker: "What you get"
     title: "Operational surfaces after install"
     items:
-      - "A central skill store under <code>$VIBECRAFTED_ROOT/.vibecrafted/skills/</code>"
-      - "Artifacts grouped by repo and date under <code>$VIBECRAFTED_ROOT/.vibecrafted/artifacts/</code>"
-      - "Shell helpers for spawning, observing, marbles, DoU, hydrate, and release"
-      - "A staging-friendly control plane under <code>$VIBECRAFTED_ROOT/.vibecrafted/tools/</code>"
+      - "Versioned runtime generations and skills under <code>${XDG_DATA_HOME:-$HOME/.local/share}/vibecrafted/tools/</code>"
+      - "Artifacts grouped by repo and date under <code>${VIBECRAFTED_HOME:-$HOME/.vibecrafted}/artifacts/</code>"
+      - "Shell helpers under <code>${XDG_CONFIG_HOME:-$HOME/.config}/vibecrafted/shell/vc-skills.sh</code>"
+      - "Control-plane state and run history under <code>${VIBECRAFTED_HOME:-$HOME/.vibecrafted}/</code>"
 
 # Bottom canonical-sources link list.
 links:
