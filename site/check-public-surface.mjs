@@ -2,7 +2,7 @@
 // landing hero shows the documented bootstrap, and the brand spelling
 // is Vetcoders.
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,10 +14,13 @@ import {
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-const channel = JSON.parse(readFileSync(installerChannelFile(), 'utf8'));
-const version = readInstallerChannelVersion();
-assert.equal(version, channel.version);
-assert.match(version, /^\d+\.\d+\.\d+$/);
+const channelFile = installerChannelFile(here);
+const version = readInstallerChannelVersion(channelFile);
+if (version !== undefined) {
+  const channel = JSON.parse(readFileSync(channelFile, 'utf8'));
+  assert.equal(version, channel.version);
+  assert.match(version, /^\d+\.\d+\.\d+$/);
+}
 
 const scratch = mkdtempSync(path.join(tmpdir(), 'vc-channel-'));
 try {
@@ -85,4 +88,31 @@ const llms = readFileSync(path.join(here, 'public/llms.txt'), 'utf8');
 assert.doesNotMatch(llms, /3\.7\.1/);
 assert.match(llms, /channel\/main\.json/);
 
-console.log(`check-public-surface: channel ${version}, install command pinned`);
+const distDir = path.join(here, 'dist');
+assert.ok(existsSync(distDir), 'site/dist is missing. Run `pnpm build` before this smoke.');
+for (const page of ['dist/en/index.html', 'dist/pl/index.html']) {
+  const html = readFileSync(path.join(here, page), 'utf8');
+  const scripts = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)];
+  const software = scripts
+    .map((m) => JSON.parse(m[1]))
+    .flatMap((doc) => (Array.isArray(doc['@graph']) ? doc['@graph'] : [doc]))
+    .find((node) => node?.['@type'] === 'SoftwareApplication');
+  assert.ok(software, `${page} is missing SoftwareApplication JSON-LD`);
+  if (version !== undefined) {
+    assert.equal(
+      software.softwareVersion,
+      version,
+      `${page} SoftwareApplication.softwareVersion mismatch (got ${software.softwareVersion}, expected ${version})`,
+    );
+  } else {
+    assert.equal(
+      'softwareVersion' in software,
+      false,
+      `${page} must omit SoftwareApplication.softwareVersion when channel version is unavailable`,
+    );
+  }
+}
+
+console.log(
+  `check-public-surface: channel ${version ?? 'omitted'}, emitted JSON-LD verified, install command pinned`,
+);

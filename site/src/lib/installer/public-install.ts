@@ -1,15 +1,25 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SEMVER = /^\d+\.\d+\.\d+$/;
 
 /** Channel file this site ships. Live deploys publish the same path. */
-export function installerChannelFile(): string {
-  return path.resolve(
-    path.dirname(fileURLToPath(import.meta.url)),
-    "../../../public/channel/main.json",
-  );
+export function installerChannelFile(cwd: string = process.cwd()): string {
+  // During Astro prerendering, import.meta.url points into dist/.prerender/
+  // rather than src/lib/installer/, so resolve from the project cwd first.
+  const candidates = [
+    path.join(cwd, "public/channel/main.json"),
+    path.join(cwd, "site/public/channel/main.json"),
+    path.resolve(
+      path.dirname(fileURLToPath(import.meta.url)),
+      "../../../public/channel/main.json",
+    ),
+  ];
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) return candidate;
+  }
+  return candidates[0];
 }
 
 /**
