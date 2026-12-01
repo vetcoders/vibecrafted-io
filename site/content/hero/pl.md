@@ -6,7 +6,7 @@ heading:
   pre: "AI potrafi pisać."
   mid: ""
   accent: "Dowód rozstrzyga."
-body: 'Duett weterynarzy zbudował to, czego brakowało agentom: wizję struktury, trwałą intencję i usta, które postują — z codziennym dowodem i listą tego, co nadal pada.<code>loct impact · aicx search · /vc grok send · vc justdo</code>'
+body: "Duet weterynarzy zbudował to, czego brakowało agentom: wizję struktury, trwałą intencję i usta, które postują — z codziennym dowodem i listą tego, co nadal pada.<code>loct impact · aicx search · /vc grok send · vc justdo</code>"
 ctaPrimary: INSTALUJ
 ctaSecondary: SPRÓBUJ
 telemetry:

@@ -23,10 +23,10 @@ groups:
   - title: "Instalacja"
     items:
       - open: true
-        questionHtml: "Dlaczego 𝚅𝚒𝚋𝚎𝚌𝚛𝚊𝚏𝚝𝚎𝚍. instaluje się do <code>$VIBECRAFTED_ROOT/.vibecrafted/</code>, a nie do <code>$HOME/.agents/</code>?"
-        answerHtml: "<code>$VIBECRAFTED_ROOT/.vibecrafted/</code> to miejsce, w którym działa cały system. Katalogi agentów tylko odwołują się do tego jednego wspólnego miejsca. To właśnie tam trafiają logika, artefakty i skrypty pomocnicze."
+        questionHtml: "Dlaczego 𝚅𝚒𝚋𝚎𝚌𝚛𝚊𝚏𝚝𝚎𝚍. instaluje się do <code>~/.local/share/vibecrafted/</code> i <code>$VIBECRAFTED_HOME</code>, a nie do <code>$HOME/.agents/</code>?"
+        answerHtml: "<code>${XDG_DATA_HOME:-$HOME/.local/share}/vibecrafted/</code> przechowuje zainstalowane generacje runtime, a <code>${VIBECRAFTED_HOME:-$HOME/.vibecrafted}/</code> trzyma zmienny stan, artefakty i historię control plane. Katalogi agentów są wyłącznie widokami lub symlinkami — nigdy drugim źródłem prawdy."
       - questionHtml: "Czy mogę zainstalować 𝚅𝚒𝚋𝚎𝚌𝚛𝚊𝚏𝚝𝚎𝚍. bez edycji konfiguracji shella?"
-        answerHtml: "Tak. W trybie interaktywnym możesz zrezygnować z instalacji helperów. Jeśli chcesz mieć je tylko w bieżącej sesji, załaduj ręcznie skrypt pomocniczy <code>${XDG_CONFIG_HOME:-$HOME/.config}/vetcoders/vc-skills.sh</code>."
+        answerHtml: "Tak. W trybie interaktywnym możesz zrezygnować z instalacji helperów. Jeśli chcesz mieć je tylko w bieżącej sesji, załaduj ręcznie skrypt pomocniczy <code>${XDG_CONFIG_HOME:-$HOME/.config}/vibecrafted/shell/vc-skills.sh</code>."
       - questionHtml: "Co dokładnie sprawdza <code>vibecrafted doctor</code>?"
         answerHtml: "Polecenie <code>doctor</code> sprawdza centralny magazyn, dostępność helperów, stan odwołań agentów, wymagane fundamenty (<code>loctree-mcp</code> i <code>aicx-mcp</code>), narzędzia dowodowe takie jak prview i ScreenScribe oraz to, czy środowisko nie przeszkadza narzędziom agentowym w stabilnej pracy."
       - questionHtml: "Którą ścieżkę instalacji wybrać w CI lub automatyzacji?"
@@ -36,7 +36,7 @@ groups:
     items:
       - open: true
         questionHtml: "Jaka jest różnica między skillem a agentem?"
-        answerHtml: "Agent to runtime &mdash; na przykład Codex, Claude albo Gemini. Skill to zestaw instrukcji i zasad pracy, które mówią agentowi, jak ma działać na danym etapie."
+        answerHtml: "Agent to runtime &mdash; na przykład Claude, Codex albo Cursor. Skill to zestaw instrukcji i zasad pracy, które mówią agentowi, jak ma działać na danym etapie."
       - questionHtml: "Dlaczego nie po prostu ChatGPT, Copilot albo jeden wielki prompt?"
         answerHtml: "Bo 𝚅𝚒𝚋𝚎𝚌𝚛𝚊𝚏𝚝𝚎𝚍. nie służy tylko do rozmowy z modelem. Opiera pracę na strukturze kodu, pamięci decyzji i iteracji. Dzięki temu model widzi repo i realną powierzchnię produktu, zamiast improwizować po omacku."
       - questionHtml: "Czy loctree i aicx są wymagane?"
@@ -51,7 +51,7 @@ groups:
       - open: true
         questionHtml: "Kiedy używać <code>vc-justdo</code> zamiast ręcznych faz?"
         answerHtml: "Użyj <code>vc-justdo</code>, kiedy zadanie jest jasne i chcesz, żeby agent dowiózł je od początku do końca. Ręczne fazy wybierz wtedy, gdy chcesz bliżej pilnować kierunku i decyzji architektonicznych."
-      - questionHtml: "Co znajduje się w <code>$VIBECRAFTED_ROOT/.vibecrafted/artifacts/</code>?"
+      - questionHtml: "Co znajduje się w <code>${VIBECRAFTED_HOME:-$HOME/.vibecrafted}/artifacts/</code>?"
         answerHtml: "To tutaj trafiają plany, raporty, transkrypty i metadane z większych uruchomień. Powstało po to, żeby praca agentów zostawiała trwały ślad, a nie znikała w historii terminala."
       - questionHtml: "Czym jest Definition of Undone?"
         answerHtml: "DoU to audyt, który sprawdza, czy ktoś z zewnątrz może ten projekt znaleźć, zrozumieć, zainstalować i mu zaufać. Mierzy prawdę powierzchni produktu, a nie tylko stan repo."

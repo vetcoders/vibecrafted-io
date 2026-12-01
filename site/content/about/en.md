@@ -16,5 +16,5 @@ symptoms:
   - label: "No mouth"
     body: "Status lives in Slack paste. Tokens in the browser. /vc never sent. The projector is treated as the log."
   - label: "No proof"
-    body: "Green CI, red product. Gates skipped, receipts missing, ship as a feeling. Sprawczość is a list of what still fails — not a badge."
+    body: "Green CI, red product. Gates skipped, receipts missing, ship as a feeling. Agency is a list of what still fails — not a badge."
 ---
