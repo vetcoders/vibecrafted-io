@@ -1,30 +1,47 @@
 {
   "channel": "main",
-  "version": "4.1.0",
-  "archive_url": "https://vibecrafted.io/vibecrafted-v4.1.0.tar.gz",
-  "signature_url": "https://vibecrafted.io/vibecrafted-v4.1.0.tar.gz.sig",
+  "version": "4.6.1",
+  "archive_url": "https://vibecrafted.io/vibecrafted-v4.6.1.tar.gz",
+  "signature_url": "https://vibecrafted.io/vibecrafted-v4.6.1.tar.gz.sig",
   "sha256_url": "https://vibecrafted.io/SHA256SUMS",
   "public_key_url": "https://vibecrafted.io/vibecrafted-signing.pub",
+  "runtime_pack_url": "https://vibecrafted.io/Vibecrafted_RuntimePack_4.6.1-20261204-d294698f-darwin-arm64.tar.gz",
+  "dmg_url": "https://vibecrafted.io/Vibecrafted_4.6.1-20261204-d294698f.dmg",
+  "release_manifest_url": "https://vibecrafted.io/release-output.json",
   "platforms": {
     "macos-arm64": {
-      "archive_url": "https://vibecrafted.io/vibecrafted-v4.1.0.tar.gz",
+      "archive_url": "https://vibecrafted.io/vibecrafted-v4.6.1.tar.gz",
       "vendored_foundations": false
     },
     "macos-x64": {
-      "archive_url": "https://vibecrafted.io/vibecrafted-v4.1.0.tar.gz",
+      "archive_url": "https://vibecrafted.io/vibecrafted-v4.6.1.tar.gz",
       "vendored_foundations": false
     },
     "linux-x64": {
-      "archive_url": "https://vibecrafted.io/vibecrafted-v4.1.0.tar.gz",
-      "vendored_foundations": false
+      "archive_url": "https://vibecrafted.io/vibecrafted-v4.6.1.tar.gz",
+      "vendored_foundations": false,
+      "runtime_pack_url": "https://vibecrafted.io/Vibecrafted_RuntimePack_4.6.1-20261204-d294698f-linux-x64.tar.gz",
+      "signature_url": "https://vibecrafted.io/Vibecrafted_RuntimePack_4.6.1-20261204-d294698f-linux-x64.tar.gz.sig",
+      "sha256_url": "https://vibecrafted.io/Vibecrafted_RuntimePack_4.6.1-20261204-d294698f-linux-x64.tar.gz.sha256",
+      "source_revision": "d294698fcea1ec6ff55f99215f7296a26891db96"
     },
     "linux-arm64": {
-      "archive_url": "https://vibecrafted.io/vibecrafted-v4.1.0.tar.gz",
+      "archive_url": "https://vibecrafted.io/vibecrafted-v4.6.1.tar.gz",
       "vendored_foundations": false
     },
     "windows-x64": {
-      "archive_url": "https://vibecrafted.io/vibecrafted-v4.1.0.tar.gz",
-      "vendored_foundations": false
+      "archive_url": "https://vibecrafted.io/Vibecrafted_RuntimePack_4.6.1-20261204-d294698f-win32-x64.tar.gz",
+      "runtime_pack_url": "https://vibecrafted.io/Vibecrafted_RuntimePack_4.6.1-20261204-d294698f-win32-x64.tar.gz",
+      "signature_url": "https://vibecrafted.io/Vibecrafted_RuntimePack_4.6.1-20261204-d294698f-win32-x64.tar.gz.sig",
+      "sha256_url": "https://vibecrafted.io/Vibecrafted_RuntimePack_4.6.1-20261204-d294698f-win32-x64.tar.gz.sha256",
+      "exe_url": "https://vibecrafted.io/Vibecrafted_4.6.1-20261204-d294698f-windows-x64.exe",
+      "msi_url": "https://vibecrafted.io/Vibecrafted_4.6.1-20261204-d294698f-windows-x64.msi",
+      "release_manifest_url": "https://vibecrafted.io/windows-release.json",
+      "release_manifest_signature_url": "https://vibecrafted.io/windows-release.json.sig",
+      "source_revision": "d294698fcea1ec6ff55f99215f7296a26891db96",
+      "authenticode": "unsigned",
+      "vendored_foundations": false,
+      "source_archive_url": "https://vibecrafted.io/vibecrafted-v4.6.1.tar.gz"
     }
   }
 }
