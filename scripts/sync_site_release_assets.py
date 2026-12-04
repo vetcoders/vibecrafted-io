@@ -52,6 +52,43 @@ def _release_mode() -> bool:
     return os.environ.get("SITE_RELEASE_MODE") == "1"
 
 
+def _staged_release() -> bool:
+    """A staged release publishes macOS first; other platforms follow later.
+
+    The native carriers are built on different hosts and finish at different
+    times. Staged mode publishes the notarized macOS release as soon as it
+    exists and leaves every other platform on its last published release until
+    its own carrier for this source arrives with a regular release run.
+    """
+    return os.environ.get("VIBECRAFTED_SITE_RELEASE_STAGED") == "1"
+
+
+def _carried_windows_platform(site_public: Path) -> dict | None:
+    """The Windows entry already published, if every file it names is present."""
+    channel = site_public / "channel" / "main.json"
+    if not channel.is_file():
+        return None
+    entry = (
+        json.loads(channel.read_text(encoding="utf-8"))
+        .get("platforms", {})
+        .get("windows-x64")
+    )
+    if not isinstance(entry, dict) or "exe_url" not in entry:
+        return None
+    prefix = "https://vibecrafted.io/"
+    for key, value in entry.items():
+        if not key.endswith("_url"):
+            continue
+        name = str(value).removeprefix(prefix)
+        if (
+            not str(value).startswith(prefix)
+            or Path(name).name != name
+            or not (site_public / name).is_file()
+        ):
+            return None
+    return entry
+
+
 def selected_release_inputs() -> dict[str, str]:
     selection_path = os.environ.get("VIBECRAFTED_SITE_RELEASE_SELECTION")
     if not selection_path:
@@ -536,8 +573,10 @@ def dumps_stable_json(
     return json.dumps(value)
 
 
-def prune_stale_release_artifacts(site_public: Path, archive_name: str) -> None:
-    keep = {
+def prune_stale_release_artifacts(
+    site_public: Path, archive_name: str, also_keep: frozenset[str] = frozenset()
+) -> None:
+    keep = also_keep | {
         archive_name,
         f"{archive_name}.sig",
         "install.sh",
@@ -729,10 +768,18 @@ def sync_site_release_assets(
 
     windows_files: dict[Path, Path] = {}
     windows_platform = None
+    carried_windows = None
     selected_windows = selection.get("windows_release") or os.environ.get(
         "VIBECRAFTED_WINDOWS_RELEASE"
     )
-    if not selected_windows and (site_public / "windows-release.json").is_file():
+    staged = _staged_release() and not selected_windows
+    if staged:
+        if release is None:
+            raise RuntimeError(
+                "A staged site release requires the notarized macOS release"
+            )
+        carried_windows = _carried_windows_platform(site_public)
+    elif not selected_windows and (site_public / "windows-release.json").is_file():
         selected_windows = str(site_public / "windows-release.json")
     if selected_windows:
         if release is None:
@@ -763,7 +810,7 @@ def sync_site_release_assets(
         windows_platform["source_archive_url"] = (
             f"https://vibecrafted.io/{archive_name}"
         )
-    elif release_requested:
+    elif release_requested and not staged:
         raise RuntimeError(
             "A site release requires native Windows EXE, MSI and Runtime Pack. "
             "Run `make windows-release` or set VIBECRAFTED_WINDOWS_RELEASE to its signed receipt."
@@ -794,10 +841,23 @@ def sync_site_release_assets(
                 ):
                     handle.write(f"{sha256_file(dst)}  {dst.name}\n")
 
-    prune_stale_release_artifacts(site_public, archive_name)
+    carried_names = frozenset(
+        str(value).removeprefix("https://vibecrafted.io/")
+        for key, value in (carried_windows or {}).items()
+        if key.endswith("_url")
+    )
+    prune_stale_release_artifacts(
+        site_public,
+        archive_name,
+        carried_names | frozenset(f"{name}.sig" for name in carried_names),
+    )
     platforms = describe_platform_coverage(bundle_root, archive_name)
     if windows_platform:
         platforms["windows-x64"] = windows_platform
+    elif carried_windows:
+        # Staged: Windows keeps its last published release, files and all,
+        # until a carrier built from this source arrives.
+        platforms["windows-x64"] = carried_windows
     else:
         platforms["windows-x64"]["native_installers_available"] = False
     write_channel_manifest(

@@ -615,6 +615,28 @@ bundle-sign:
 	  else openssl pkey -in "$(SIGNING_KEY)" -pubout -out "$(BUNDLE_ROOT)/vibecrafted-signing.pub"; fi
 	@echo "  ✓ Public key: $(BUNDLE_ROOT)/vibecrafted-signing.pub"
 
+# macOS first: publish the notarized macOS release as soon as it exists, without
+# waiting for the Windows carrier. Windows keeps its last published release
+# until `make site-release` runs with a carrier built from the same source.
+#   make site-release-macos UPSTREAM_ROOT=<clean checkout> \
+#     VIBECRAFTED_RUNTIME_PACK=<its dist/Vibecrafted_RuntimePack_*-darwin-arm64.tar.gz>
+site-release-macos:
+	@if [ -z "$(VIBECRAFTED_RUNTIME_PACK)" ]; then \
+		echo "Error: set VIBECRAFTED_RUNTIME_PACK to the notarized macOS Runtime Pack." >&2; \
+		exit 2; \
+	fi
+	@printf "\n  \033[1m⚒  Staged release (macOS first)\033[0m — upstream v$(UPSTREAM_VERSION) → production\n"
+	@$(MAKE) --no-print-directory bundle-preflight
+	@$(MAKE) --no-print-directory bundle-build
+	@$(MAKE) --no-print-directory bundle-sign
+	@VIBECRAFTED_SITE_RELEASE_STAGED=1 VIBECRAFTED_SITE_RELEASE_SELECTION= \
+		VIBECRAFTED_RUNTIME_PACK="$(VIBECRAFTED_RUNTIME_PACK)" SITE_RELEASE_MODE=1 \
+		$(PYTHON) scripts/sync_site_release_assets.py
+	@VIBECRAFTED_SITE_RELEASE_STAGED=1 VIBECRAFTED_SITE_RELEASE_SELECTION= \
+		VIBECRAFTED_RUNTIME_PACK="$(VIBECRAFTED_RUNTIME_PACK)" \
+		$(MAKE) --no-print-directory SITE_RELEASE_MODE=1 site-deploy
+	@printf "\n  \033[32m✓\033[0m macOS release v%s uploaded to %s:%s\n\n" "$(UPSTREAM_VERSION)" "$(DEPLOY_HOST)" "$(DEPLOY_ROOT)"
+
 site-release:
 	@echo ""
 	@printf "  \033[1m⚒  Release cycle\033[0m — upstream v$(UPSTREAM_VERSION) → production\n"

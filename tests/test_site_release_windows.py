@@ -328,6 +328,58 @@ class WindowsReleaseTests(unittest.TestCase):
             assets.sync_site_release_assets(bundle, public, self.root / "src")
         self.assertFalse(public.exists())
 
+    def test_staged_release_publishes_macos_and_carries_the_last_windows_release(self):
+        bundle, pack = self.bundle()
+        public = self.root / "public"
+        staged = {
+            "SITE_RELEASE_MODE": "1",
+            "VIBECRAFTED_RUNTIME_PACK": str(pack),
+            "VIBECRAFTED_WINDOWS_RELEASE": "",
+            "VIBECRAFTED_SITE_RELEASE_SELECTION": "",
+            "VIBECRAFTED_SITE_RELEASE_STAGED": "1",
+        }
+        # First stage on an empty site: macOS is published, Windows is declared
+        # unavailable instead of blocking the release.
+        with mock.patch.dict(os.environ, staged):
+            assets.sync_site_release_assets(bundle, public, self.root / "src")
+        channel = json.loads((public / "channel/main.json").read_text())
+        self.assertTrue((public / pack.name).is_file())
+        self.assertIn(pack.name, channel["runtime_pack_url"])
+        self.assertIs(
+            channel["platforms"]["windows-x64"]["native_installers_available"], False
+        )
+
+        # A site that already serves Windows keeps that exact entry and files.
+        with mock.patch.dict(
+            os.environ,
+            staged
+            | {
+                "VIBECRAFTED_WINDOWS_RELEASE": str(self.receipt_path),
+                "VIBECRAFTED_SITE_RELEASE_STAGED": "",
+            },
+        ):
+            assets.sync_site_release_assets(bundle, public, self.root / "src")
+        served = json.loads((public / "channel/main.json").read_text())["platforms"][
+            "windows-x64"
+        ]
+        self.assertIn("exe_url", served)
+        with mock.patch.dict(os.environ, staged):
+            assets.sync_site_release_assets(bundle, public, self.root / "src")
+        carried = json.loads((public / "channel/main.json").read_text())["platforms"][
+            "windows-x64"
+        ]
+        self.assertEqual(carried, served)
+        self.assertTrue((public / self.receipt["exe"]["path"]).is_file())
+
+        # A carried entry whose file is gone is not republished.
+        (public / self.receipt["exe"]["path"]).unlink()
+        with mock.patch.dict(os.environ, staged):
+            assets.sync_site_release_assets(bundle, public, self.root / "src")
+        after = json.loads((public / "channel/main.json").read_text())["platforms"][
+            "windows-x64"
+        ]
+        self.assertIs(after["native_installers_available"], False)
+
     def test_complete_release_copies_native_files_and_projects_windows_channel(self):
         bundle, pack = self.bundle()
         public = self.root / "public"
