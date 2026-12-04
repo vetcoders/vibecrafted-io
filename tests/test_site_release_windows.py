@@ -380,6 +380,104 @@ class WindowsReleaseTests(unittest.TestCase):
         ]
         self.assertIs(after["native_installers_available"], False)
 
+    def linux_pack(self, revisions=REVISIONS, signed=True):
+        directory = self.root / "linux"
+        directory.mkdir(exist_ok=True)
+        pack = (
+            directory
+            / f"Vibecrafted_RuntimePack_{VERSION}-20261029-{SOURCE[:8]}-linux-x64.tar.gz"
+        )
+        data = json.dumps(
+            {
+                "schema": "io.vetcoders.vibecrafted.runtime-pack-provenance.v1",
+                "source_revisions": revisions,
+                "platform": "linux-x64",
+                "architecture": "x64",
+                "carrier_basename": pack.name,
+                "version": VERSION,
+            }
+        ).encode()
+        with tarfile.open(pack, "w:gz") as carrier:
+            item = tarfile.TarInfo("VibecraftedRuntime/runtime-pack-provenance.json")
+            item.size = len(data)
+            carrier.addfile(item, io.BytesIO(data))
+        digest = hashlib.sha256(pack.read_bytes()).hexdigest()
+        Path(str(pack) + ".sha256").write_text(f"{digest}  {pack.name}\n")
+        if signed:
+            self.sign(pack)
+        else:
+            Path(str(pack) + ".sig").write_bytes(b"not a signature")
+        return pack
+
+    def test_linux_pack_is_published_beside_macos_and_stays_published(self):
+        bundle, pack = self.bundle()
+        linux = self.linux_pack()
+        public = self.root / "public"
+        staged = {
+            "SITE_RELEASE_MODE": "1",
+            "VIBECRAFTED_RUNTIME_PACK": str(pack),
+            "VIBECRAFTED_WINDOWS_RELEASE": "",
+            "VIBECRAFTED_SITE_RELEASE_SELECTION": "",
+            "VIBECRAFTED_SITE_RELEASE_STAGED": "1",
+            "VIBECRAFTED_LINUX_RUNTIME_PACKS": "",
+        }
+        with mock.patch.dict(os.environ, staged):
+            assets.sync_site_release_assets(bundle, public, self.root / "src")
+        before = json.loads((public / "channel/main.json").read_text())["platforms"]
+        self.assertNotIn("runtime_pack_url", before["linux-x64"])
+
+        with mock.patch.dict(
+            os.environ, staged | {"VIBECRAFTED_LINUX_RUNTIME_PACKS": str(linux)}
+        ):
+            assets.sync_site_release_assets(bundle, public, self.root / "src")
+        entry = json.loads((public / "channel/main.json").read_text())["platforms"][
+            "linux-x64"
+        ]
+        self.assertEqual(
+            entry["runtime_pack_url"], f"https://vibecrafted.io/{linux.name}"
+        )
+        self.assertEqual(entry["source_revision"], SOURCE)
+        for suffix in ("", ".sig", ".sha256"):
+            self.assertTrue((public / f"{linux.name}{suffix}").is_file())
+        self.assertIn(linux.name, assets.read_sha256_entries(public / "SHA256SUMS"))
+
+        # A later run without the pack keeps what this release already serves.
+        with mock.patch.dict(os.environ, staged):
+            assets.sync_site_release_assets(bundle, public, self.root / "src")
+        kept = json.loads((public / "channel/main.json").read_text())["platforms"][
+            "linux-x64"
+        ]
+        self.assertEqual(kept, entry)
+        self.assertIn(linux.name, assets.read_sha256_entries(public / "SHA256SUMS"))
+
+    def test_linux_pack_from_other_sources_or_unsigned_refuses(self):
+        bundle, pack = self.bundle()
+        public = self.root / "public"
+        base = {
+            "SITE_RELEASE_MODE": "1",
+            "VIBECRAFTED_RUNTIME_PACK": str(pack),
+            "VIBECRAFTED_WINDOWS_RELEASE": "",
+            "VIBECRAFTED_SITE_RELEASE_SELECTION": "",
+            "VIBECRAFTED_SITE_RELEASE_STAGED": "1",
+        }
+        foreign = self.linux_pack(revisions=REVISIONS | {"vc-frame": "a" * 40})
+        with (
+            mock.patch.dict(
+                os.environ, base | {"VIBECRAFTED_LINUX_RUNTIME_PACKS": str(foreign)}
+            ),
+            self.assertRaisesRegex(RuntimeError, "provenance disagrees"),
+        ):
+            assets.sync_site_release_assets(bundle, public, self.root / "src")
+        unsigned = self.linux_pack(signed=False)
+        with (
+            mock.patch.dict(
+                os.environ, base | {"VIBECRAFTED_LINUX_RUNTIME_PACKS": str(unsigned)}
+            ),
+            self.assertRaisesRegex(RuntimeError, "signature verification failed"),
+        ):
+            assets.sync_site_release_assets(bundle, public, self.root / "src")
+        self.assertFalse(public.exists())
+
     def test_complete_release_copies_native_files_and_projects_windows_channel(self):
         bundle, pack = self.bundle()
         public = self.root / "public"

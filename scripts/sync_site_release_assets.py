@@ -89,6 +89,94 @@ def _carried_windows_platform(site_public: Path) -> dict | None:
     return entry
 
 
+_LINUX_PACK = re.compile(
+    r"Vibecrafted_RuntimePack_(\d+\.\d+\.\d+)-\d{8}-([0-9a-f]{8})-(linux-(x64|arm64))"
+    r"\.tar\.gz"
+)
+
+
+def validate_linux_runtime_pack(
+    pack: Path, native_release: dict, public_key: Path
+) -> tuple[str, dict[str, str]]:
+    """Admit one Linux Runtime Pack built from the release's own sources.
+
+    The installer downloads the pack with its checksum and signature and checks
+    them itself; the site refuses earlier anything it could not install: a pack
+    that is unsigned, renamed, or built from another product, terminal or frame
+    revision than the macOS release it is published beside.
+    """
+    match = _LINUX_PACK.fullmatch(pack.name)
+    revisions = native_release["source_revisions"]
+    if not match or match[2] != revisions["vibecrafted"][:8]:
+        raise RuntimeError(
+            f"Linux Runtime Pack name disagrees with the release source: {pack.name}"
+        )
+    version, platform, architecture = match[1], match[3], match[4]
+    checksum = Path(f"{pack}.sha256")
+    for required in (pack, Path(f"{pack}.sig"), checksum):
+        if not required.is_file() or required.is_symlink():
+            raise FileNotFoundError(f"Missing Linux release artifact: {required}")
+    if read_sha256_entries(checksum).get(pack.name) != sha256_file(pack):
+        raise RuntimeError(f"Linux Runtime Pack checksum mismatch: {pack.name}")
+    _verify_release_signature(pack, public_key)
+    provenance = _carrier_provenance(pack, "runtime-pack-provenance.json")
+    if (
+        provenance.get("schema")
+        != "io.vetcoders.vibecrafted.runtime-pack-provenance.v1"
+        or provenance.get("source_revisions") != revisions
+        or provenance.get("platform") != platform
+        or provenance.get("architecture") != architecture
+        or provenance.get("carrier_basename") != pack.name
+        or provenance.get("version")
+        not in (version, f"{version}+g{revisions['vibecrafted'][:8]}")
+    ):
+        raise RuntimeError(
+            f"Linux Runtime Pack provenance disagrees with the release: {pack.name}"
+        )
+    base = "https://vibecrafted.io/"
+    return platform, {
+        "runtime_pack_url": base + pack.name,
+        "signature_url": base + pack.name + ".sig",
+        "sha256_url": base + pack.name + ".sha256",
+        "source_revision": revisions["vibecrafted"],
+    }
+
+
+def _carried_linux_platforms(site_public: Path, native_release: dict) -> dict:
+    """Linux packs already published for this same release, files present."""
+    channel = site_public / "channel" / "main.json"
+    if not channel.is_file():
+        return {}
+    platforms = json.loads(channel.read_text(encoding="utf-8")).get("platforms", {})
+    prefix = "https://vibecrafted.io/"
+    carried = {}
+    for platform in ("linux-x64", "linux-arm64"):
+        entry = platforms.get(platform)
+        if (
+            not isinstance(entry, dict)
+            or entry.get("source_revision")
+            != native_release["source_revisions"]["vibecrafted"]
+            or not str(entry.get("runtime_pack_url", "")).startswith(prefix)
+        ):
+            continue
+        name = entry["runtime_pack_url"].removeprefix(prefix)
+        if Path(name).name == name and all(
+            (site_public / f"{name}{suffix}").is_file()
+            for suffix in ("", ".sig", ".sha256")
+        ):
+            carried[platform] = {
+                key: entry[key]
+                for key in (
+                    "runtime_pack_url",
+                    "signature_url",
+                    "sha256_url",
+                    "source_revision",
+                )
+                if key in entry
+            }
+    return carried
+
+
 def selected_release_inputs() -> dict[str, str]:
     selection_path = os.environ.get("VIBECRAFTED_SITE_RELEASE_SELECTION")
     if not selection_path:
@@ -235,7 +323,7 @@ def _carrier_provenance(path: Path, name: str) -> dict:
         if (
             len(matches) != 1
             or not matches[0].isfile()
-            or not 0 < matches[0].size <= 2_000_000
+            or not 0 < matches[0].size <= 8_000_000
         ):
             raise RuntimeError(f"Missing or ambiguous {name}: {path.name}")
         stream = archive.extractfile(matches[0])
@@ -620,6 +708,7 @@ def sync_site_release_assets(
         os.environ.get(key)
         for key in (
             "VIBECRAFTED_RUNTIME_PACK",
+            "VIBECRAFTED_LINUX_RUNTIME_PACKS",
             "VIBECRAFTED_WINDOWS_RELEASE",
             "VIBECRAFTED_SITE_RELEASE_SELECTION",
         )
@@ -816,6 +905,33 @@ def sync_site_release_assets(
             "Run `make windows-release` or set VIBECRAFTED_WINDOWS_RELEASE to its signed receipt."
         )
 
+    # Linux packs are optional and arrive after macOS: each one is admitted
+    # against this release, and one already published for it stays published.
+    linux_platforms: dict[str, dict[str, str]] = {}
+    linux_files: dict[Path, Path] = {}
+    selected_linux = [
+        Path(item).expanduser().resolve(strict=True)
+        for item in os.environ.get("VIBECRAFTED_LINUX_RUNTIME_PACKS", "").split(
+            os.pathsep
+        )
+        if item
+    ]
+    if selected_linux and release is None:
+        raise RuntimeError(
+            "Linux publication requires the matching native macOS release manifest"
+        )
+    if release is not None:
+        linux_platforms = _carried_linux_platforms(site_public, release)
+        for linux_pack in selected_linux:
+            platform, entry = validate_linux_runtime_pack(
+                linux_pack, release, bundle_root / "vibecrafted-signing.pub"
+            )
+            linux_platforms[platform] = entry
+            for suffix in ("", ".sig", ".sha256"):
+                linux_files[Path(f"{linux_pack}{suffix}")] = (
+                    site_public / f"{linux_pack.name}{suffix}"
+                )
+
     for src, dst in required_files.items():
         copy_file(src, dst)
 
@@ -832,6 +948,14 @@ def sync_site_release_assets(
             )
             if dmg_name:
                 handle.write(f"{sha256_file(site_public / dmg_name)}  {dmg_name}\n")
+    for src, dst in linux_files.items():
+        if src.resolve() != dst.resolve():
+            copy_file(src, dst)
+    if linux_platforms:
+        with (site_public / "SHA256SUMS").open("a", encoding="utf-8") as handle:
+            for entry in linux_platforms.values():
+                name = entry["runtime_pack_url"].removeprefix("https://vibecrafted.io/")
+                handle.write(f"{sha256_file(site_public / name)}  {name}\n")
     if windows_files:
         with (site_public / "SHA256SUMS").open("a", encoding="utf-8") as handle:
             for dst in windows_files.values():
@@ -852,6 +976,8 @@ def sync_site_release_assets(
         carried_names | frozenset(f"{name}.sig" for name in carried_names),
     )
     platforms = describe_platform_coverage(bundle_root, archive_name)
+    for platform, entry in linux_platforms.items():
+        platforms[platform].update(entry)
     if windows_platform:
         platforms["windows-x64"] = windows_platform
     elif carried_windows:

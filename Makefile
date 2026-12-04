@@ -637,6 +637,27 @@ site-release-macos:
 		$(MAKE) --no-print-directory SITE_RELEASE_MODE=1 site-deploy
 	@printf "\n  \033[32m✓\033[0m macOS release v%s uploaded to %s:%s\n\n" "$(UPSTREAM_VERSION)" "$(DEPLOY_HOST)" "$(DEPLOY_ROOT)"
 
+# Send carriers that arrive after macOS went live, without rebuilding the
+# source bundle in framework/:
+#   make site-release-carriers VIBECRAFTED_RUNTIME_PACK=<macOS pack of this release> \
+#     VIBECRAFTED_LINUX_RUNTIME_PACKS=<signed linux pack>[:<another>] \
+#     [VIBECRAFTED_WINDOWS_RELEASE=<signed windows-release.json>]
+site-release-carriers:
+	@if [ -z "$(VIBECRAFTED_RUNTIME_PACK)" ] || [ ! -f framework/VERSION ]; then \
+		echo "Error: needs VIBECRAFTED_RUNTIME_PACK and the built bundle in framework/ (run make site-release-macos first)." >&2; \
+		exit 2; \
+	fi
+	@VIBECRAFTED_SITE_RELEASE_STAGED=1 VIBECRAFTED_SITE_RELEASE_SELECTION= SITE_RELEASE_MODE=1 \
+		VIBECRAFTED_RUNTIME_PACK="$(VIBECRAFTED_RUNTIME_PACK)" \
+		VIBECRAFTED_LINUX_RUNTIME_PACKS="$(VIBECRAFTED_LINUX_RUNTIME_PACKS)" \
+		VIBECRAFTED_WINDOWS_RELEASE="$(VIBECRAFTED_WINDOWS_RELEASE)" \
+		$(PYTHON) scripts/sync_site_release_assets.py
+	@VIBECRAFTED_SITE_RELEASE_STAGED=1 VIBECRAFTED_SITE_RELEASE_SELECTION= \
+		VIBECRAFTED_RUNTIME_PACK="$(VIBECRAFTED_RUNTIME_PACK)" \
+		VIBECRAFTED_LINUX_RUNTIME_PACKS="$(VIBECRAFTED_LINUX_RUNTIME_PACKS)" \
+		VIBECRAFTED_WINDOWS_RELEASE="$(VIBECRAFTED_WINDOWS_RELEASE)" \
+		$(MAKE) --no-print-directory SITE_RELEASE_MODE=1 site-deploy
+
 site-release:
 	@echo ""
 	@printf "  \033[1m⚒  Release cycle\033[0m — upstream v$(UPSTREAM_VERSION) → production\n"
