@@ -639,7 +639,8 @@ site-release-macos:
 
 # Send carriers that arrive after macOS went live, without rebuilding the
 # source bundle in framework/:
-#   make site-release-carriers VIBECRAFTED_RUNTIME_PACK=<macOS pack of this release> \
+#   make site-release-carriers UPSTREAM_ROOT=<the release's clean checkout> \
+#     VIBECRAFTED_RUNTIME_PACK=<macOS pack of this release> \
 #     VIBECRAFTED_LINUX_RUNTIME_PACKS=<signed linux pack>[:<another>] \
 #     [VIBECRAFTED_WINDOWS_RELEASE=<signed windows-release.json>]
 site-release-carriers:

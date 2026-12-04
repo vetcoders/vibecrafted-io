@@ -37,7 +37,7 @@ Default Key Contract v3 bindings inside `Vibecrafted.app` (`vc-terminal`):
 | `Shift+Cmd+.`     | Open `Quick cmd` palette                                |
 | `Cmd+E`           | Open `Composer` prompt modal                            |
 | `Ctrl+=`          | Split pane to the right in the current directory        |
-| `Ctrl+s` then `v` | Open pane scrollback in `$EDITOR`                       |
+| `Ctrl+s` then `e` | Open pane scrollback in `$EDITOR`                       |
 | `Ctrl+g`          | Toggle locked mode (pass all keys directly to terminal) |
 
 ## Standalone CLI & diagnostics
@@ -47,10 +47,9 @@ non-destructive clinic commands:
 
 ```bash
 vc-frame visit <session>          # switch existing client or attach to <session>
-vc-frame doctor                   # check key-contract v3, layouts, and socket health
-vc-frame doctor --json            # machine-readable health report
-vc-frame repair key-bindings      # restore canonical Key Contract v3 in config.kdl
-vc-frame prepare-project <dir>    # seed .vc-frame.kdl and project tab layout
+vc-frame doctor                   # diagnose config shadowing, lock stranding, freshness
+vc-frame doctor --json            # the same findings as a machine document
+vc-frame repair key-bindings      # retire a frozen keybinds block so Key Contract v3 applies
 ```
 
 ## Opening a dashboard
