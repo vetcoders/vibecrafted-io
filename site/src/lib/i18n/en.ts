@@ -86,9 +86,9 @@ export const en = {
   },
   v2Pages: {
     landing: {
-      title: "Vibecrafted — Operating runtime for multi-agent CLI workflows.",
+      title: "Vibecrafted — AI can write. Evidence decides.",
       description:
-        "An orchestration method and runtime for CLI coding agents (Claude Code, Codex, Junie, Agy, Grok, Gemini): peer dispatch from the TUI, a shared control plane, read/write cadence, and /vc-ship end-to-end.",
+        "Structural vision, durable intent, a Slack mouth, and gates. Loctree · Aicx · vc-slack · Vibecrafted.",
     },
     faq: {
       title: "Vibecrafted · FAQ",
@@ -108,15 +108,15 @@ export const en = {
   },
   v2Hero: {
     ariaLabel: "Hero",
-    eyebrow: "OPERATING RUNTIME · MULTI-AGENT CLI WORKFLOWS",
+    eyebrow: "SIGHT · MEMORY · HANDS · AGENCY",
     heading: {
-      pre: "An operating runtime",
-      mid: "for multi-agent cli",
-      accent: "workflows.",
+      pre: "AI can write.",
+      mid: "",
+      accent: "Evidence decides.",
     },
-    body: "Vibecrafted is an orchestration method and runtime for CLI coding agents (Claude Code, Codex, Junie, Agy, Grok, Gemini): launchers that dispatch peer agents from the TUI, a shared control plane, and a read/write cadence. When you want one pass end-to-end, that is <code>/vc-ship</code>.",
+    body: "A veterinary duo built what coding agents lacked: structural vision, durable intent, and a mouth that posts — with daily proof and a list of what still fails.<code>loct impact · aicx search · /vc grok send · vc justdo</code>",
     ctaPrimary: "INSTALL",
-    ctaSecondary: "QUICK START",
+    ctaSecondary: "TRY IT",
     telemetry: {
       marbles: "AGENTS",
       converge: "REPOS",
@@ -294,7 +294,7 @@ flowchart LR
     quickstartHero: {
       label: "Quick Start",
       title: "From zero to your first 𝚅𝚒𝚋𝚎𝚌𝚛𝚊𝚏𝚝𝚎𝚍. loop.",
-      lead: "Install Vibecrafted, run doctor, then start one real workflow inside a live repository.",
+      lead: "Install Vibecrafted, then send one real job inside a live repository.",
       quote: "From AI-generated repo to launch-ready product.",
       primaryHref: "/en/",
       primaryLabel: "Back to Overview",
@@ -318,7 +318,7 @@ flowchart LR
           items: [
             "macOS or Linux",
             "Git, Python 3.10+, and <code>make</code>",
-            "One or more agent CLIs: Codex, Claude, or Gemini",
+            "One or more agent CLIs: Claude, Codex, or Cursor",
             "Required foundations: loctree and aicx",
             "Recommended evidence tools: prview and ScreenScribe",
           ],
@@ -327,10 +327,10 @@ flowchart LR
           kicker: "What you get",
           title: "Operational surfaces after install",
           items: [
-            "A central skill store under <code>$VIBECRAFTED_ROOT/.vibecrafted/skills/</code>",
-            "Artifacts grouped by repo and date under <code>$VIBECRAFTED_ROOT/.vibecrafted/artifacts/</code>",
-            "Shell helpers for spawning, observing, marbles, DoU, hydrate, and release",
-            "A staging-friendly control plane under <code>$VIBECRAFTED_ROOT/.vibecrafted/tools/</code>",
+            "Versioned runtime generations and skills under <code>${XDG_DATA_HOME:-$HOME/.local/share}/vibecrafted/tools/</code>",
+            "Artifacts grouped by repo and date under <code>${VIBECRAFTED_HOME:-$HOME/.vibecrafted}/artifacts/</code>",
+            "Shell helpers under <code>${XDG_CONFIG_HOME:-$HOME/.config}/vibecrafted/shell/vc-skills.sh</code>",
+            "Control-plane state and run history under <code>${VIBECRAFTED_HOME:-$HOME/.vibecrafted}/</code>",
           ],
         },
       ],
@@ -378,7 +378,7 @@ flowchart LR
           kicker: "Step 3",
           title: "Bootstrap context inside a real repo",
           body: "Move into the project you actually care about, then give the agent the prompt that forces context gathering before edits.",
-          command: "cd $VIBECRAFTED_ROOT/your-project\nvibecrafted init claude",
+          command: "cd ~/projects/your-project\nvibecrafted init claude",
           note: "<code>vibecrafted init</code> is the main front door. It reads history, maps structure, and runs quality gates before implementation starts.",
         },
         {
@@ -396,7 +396,7 @@ flowchart LR
           title: "Spawn the fleet when one model is not enough",
           body: "External agent helpers are there for parallel fieldwork and durable artifacts, not for theatre.",
           command:
-            "vibecrafted codex implement .vibecrafted/plans/my-plan.md\nvibecrafted claude research .vibecrafted/plans/my-plan.md\nvibecrafted gemini implement .vibecrafted/plans/my-plan.md",
+            "vibecrafted implement codex .vibecrafted/plans/my-plan.md\nvibecrafted research claude .vibecrafted/plans/my-plan.md\nvibecrafted implement cursor .vibecrafted/plans/my-plan.md",
           note: "These are the friendly launcher surfaces. The portable spawn-script contract lives in the Runtime Contract.",
         },
         {
@@ -436,19 +436,19 @@ flowchart LR
             {
               open: true,
               questionHtml:
-                "Why does 𝚅𝚒𝚋𝚎𝚌𝚛𝚊𝚏𝚝𝚎𝚍. install into <code>$VIBECRAFTED_ROOT/.vibecrafted/</code> instead of <code>$HOME/.agents/</code>?",
+                "Why does 𝚅𝚒𝚋𝚎𝚌𝚛𝚊𝚏𝚝𝚎𝚍. install into <code>~/.local/share/vibecrafted/</code> and <code>$VIBECRAFTED_HOME</code> instead of <code>$HOME/.agents/</code>?",
               answerHtml:
-                "<code>$VIBECRAFTED_ROOT/.vibecrafted/</code> is the central store and control plane. Agent-specific directories are only views or symlink targets. The real source of truth, artifacts, and helper state live in one place.",
+                "<code>${XDG_DATA_HOME:-$HOME/.local/share}/vibecrafted/</code> holds the installed runtime generations, while <code>${VIBECRAFTED_HOME:-$HOME/.vibecrafted}/</code> holds mutable state, artifacts, and control-plane history. Agent-specific directories are only views or symlink targets — never a second source of truth.",
             },
             {
               questionHtml:
                 "Can I install 𝚅𝚒𝚋𝚎𝚌𝚛𝚊𝚏𝚝𝚎𝚍. without editing my shell config?",
               answerHtml:
-                "Yes. During the interactive path you can opt out of shell-helper installation. If you still want helpers in the current session, source <code>${XDG_CONFIG_HOME:-$HOME/.config}/vetcoders/vc-skills.sh</code> manually.",
+                "Yes. During the interactive path you can opt out of shell-helper installation. If you still want helpers in the current session, source <code>${XDG_CONFIG_HOME:-$HOME/.config}/vibecrafted/shell/vc-skills.sh</code> manually.",
             },
             {
               questionHtml:
-                "What does <code>make doctor</code> actually check?",
+                "What does <code>vibecrafted doctor</code> actually check?",
               answerHtml:
                 "The doctor verifies the central store, helper availability, symlink health, required foundations (<code>loctree-mcp</code> and <code>aicx-mcp</code>), evidence tools such as prview and ScreenScribe, plus whether your shell environment is quiet enough for agent tooling.",
             },
@@ -468,7 +468,7 @@ flowchart LR
               questionHtml:
                 "What is the difference between a skill and an agent?",
               answerHtml:
-                "An agent is the runtime, such as Codex, Claude, or Gemini. A skill is the instruction set and workflow protocol that tells that runtime how to behave for a specific engineering phase.",
+                "An agent is the runtime, such as Claude, Codex, or Cursor. A skill is the instruction set and workflow protocol that tells that runtime how to behave for a specific engineering phase.",
             },
             {
               questionHtml:
@@ -511,7 +511,7 @@ flowchart LR
             },
             {
               questionHtml:
-                "What lives in <code>$VIBECRAFTED_ROOT/.vibecrafted/artifacts/</code>?",
+                "What lives in <code>${VIBECRAFTED_HOME:-$HOME/.vibecrafted}/artifacts/</code>?",
               answerHtml:
                 "Plans, reports, transcripts, and metadata from major runs. The artifact store exists so agent work leaves durable evidence instead of disappearing into terminal scrollback.",
             },

@@ -1,0 +1,45 @@
+{
+  "exe": {
+    "path": "Vibecrafted_4.6.1-20261204-d294698f-windows-x64.exe",
+    "sha256": "5bd369031c8b43f6b2bfbf50530abd3d5a3a949d02b5db3361535ad57470b7ec",
+    "size": 47332001
+  },
+  "msi": {
+    "path": "Vibecrafted_4.6.1-20261204-d294698f-windows-x64.msi",
+    "sha256": "65915122692f940a54ca950a06bcadf4c06ad4bbb8c09e0b734c1b0781a2f7c4",
+    "size": 47517696
+  },
+  "product": {
+    "architecture": "x64",
+    "platform": "win32-x64",
+    "version": "4.6.1"
+  },
+  "runtime_pack": {
+    "path": "Vibecrafted_RuntimePack_4.6.1-20261204-d294698f-win32-x64.tar.gz",
+    "sha256": "4b72c192e85fbe6671b86ce2a670326659a96035c5fe3b357556976439c6a865",
+    "size": 46554243
+  },
+  "schema": "io.vetcoders.vibecrafted.windows-release-output.v1",
+  "signing": {
+    "authenticode": "unsigned",
+    "runtime_pack": "product-key"
+  },
+  "source_revisions": {
+    "vc-frame": "f4c61ede1d0a6fd79fc1e9bb54b221433794601e",
+    "vc-terminal": "c095ab1d3f57fb1c59ef55be8c833d3adee964d6",
+    "vibecrafted": "d294698fcea1ec6ff55f99215f7296a26891db96"
+  },
+  "verification": {
+    "cold_install": "success",
+    "exe_install": "success",
+    "msi_install": "success"
+  },
+  "workflow": {
+    "controller_sha": "8d880e5c21fd389b6293b8d2dfdb6c094a51eee1",
+    "repository": "Loctree/vibecrafted",
+    "request_id": "17c1e1de6125dadb04d963f7",
+    "run_attempt": 1,
+    "run_id": 47380871412,
+    "source_sha": "d294698fcea1ec6ff55f99215f7296a26891db96"
+  }
+}

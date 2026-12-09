@@ -1,10 +1,9 @@
 ---
-import { getEntry } from 'astro:content';
+import { loadCopy } from '../../lib/content';
 import LayoutV2 from '../../layouts/LayoutV2.astro';
 import SectionShell from '../../components/SectionShell.astro';
-import PilotForm from '../../components/PilotForm.svelte';
 
-const entry = await getEntry('i18n', 'en/pilot-v2');
+const entry = { data: await loadCopy('pilot', 'en') };
 if (!entry) throw new Error('Missing i18n entry: en/pilot-v2');
 
 const section = entry.data as {
@@ -20,24 +19,12 @@ const section = entry.data as {
   emailPrefer: string;
   emailHref: string;
   emailLabel: string;
+  ctaLabel?: string;
+  emailNote?: string;
   submit: string;
-  submitPay: string;
-  localNote: string;
-  stripeNote: string;
-  noStripeNote: string;
-  successTitle: string;
-  successStripe: string;
-  successStripeBlocked: string;
-  successLocal: string;
   nextLabel: string;
   next: Array<{ title: string; body: string }>;
-  fields: Record<string, string>;
-  placeholders: Record<string, string>;
-  moments: Array<{ value: string; label: string }>;
-  errors: Record<string, string>;
 };
-
-const stripePaymentLink = import.meta.env.PUBLIC_STRIPE_PILOT_PAYMENT_LINK ?? '';
 ---
 
 <LayoutV2
@@ -64,30 +51,29 @@ const stripePaymentLink = import.meta.env.PUBLIC_STRIPE_PILOT_PAYMENT_LINK ?? ''
       </h1>
       <p class="pilot__lead">{section.lead}</p>
       <p class="pilot__ref">{section.ref}</p>
-      <p class="pilot__mail">
-        {section.emailPrefer}
-        <a href={section.emailHref}>{section.emailLabel}</a>
-      </p>
 
-      <PilotForm
-        client:load
-        fields={section.fields as any}
-        placeholders={section.placeholders as any}
-        moments={section.moments}
-        errors={section.errors as any}
-        submit={section.submit}
-        submitPay={section.submitPay}
-        localNote={section.localNote}
-        stripeNote={section.stripeNote}
-        noStripeNote={section.noStripeNote}
-        successTitle={section.successTitle}
-        successStripe={section.successStripe}
-        successStripeBlocked={section.successStripeBlocked}
-        successLocal={section.successLocal}
-        nextLabel={section.nextLabel}
-        next={section.next}
-        stripePaymentLink={stripePaymentLink}
-      />
+      <div class="pilot__actions">
+        <a class="pilot__cta" href={section.emailHref}>
+          {section.ctaLabel ?? section.submit}
+        </a>
+        <p class="pilot__mail">
+          {section.emailPrefer}{' '}
+          <a href={section.emailHref}>{section.emailLabel}</a>
+        </p>
+        {section.emailNote && <p class="pilot__note">{section.emailNote}</p>}
+      </div>
+
+      <div class="pilot__next">
+        <span class="pilot__kicker">{section.nextLabel}</span>
+        <ol class="pilot__next-list">
+          {section.next.map((step) => (
+            <li>
+              <strong>{step.title}</strong>
+              <p>{step.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
   </SectionShell>
 </LayoutV2>
@@ -136,7 +122,7 @@ const stripePaymentLink = import.meta.env.PUBLIC_STRIPE_PILOT_PAYMENT_LINK ?? ''
 
   .pilot__ref,
   .pilot__mail {
-    margin: 0 0 0.85rem;
+    margin: 0;
     color: var(--fg-on-dark-mute);
     font-family: var(--font-mono);
     font-size: 0.8rem;
@@ -147,8 +133,70 @@ const stripePaymentLink = import.meta.env.PUBLIC_STRIPE_PILOT_PAYMENT_LINK ?? ''
     color: var(--accent);
   }
 
-  .pilot :global(.pf),
-  .pilot :global(.pf-success) {
+  .pilot__actions {
     margin-top: 1.75rem;
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+  }
+
+  .pilot__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0.8rem 1.4rem;
+    border: 1px solid var(--accent);
+    background: rgba(var(--v2-accent-rgb), 0.18);
+    color: var(--fg-on-dark);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .pilot__cta:hover,
+  .pilot__cta:focus-visible {
+    background: rgba(var(--v2-accent-rgb), 0.3);
+  }
+
+  .pilot__note {
+    margin: 0;
+    color: var(--fg-on-dark-mute);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  .pilot__next {
+    margin-top: 2.25rem;
+  }
+
+  .pilot__kicker {
+    display: block;
+    margin-bottom: 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--fg-on-dark-mute);
+  }
+
+  .pilot__next-list {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.8rem;
+    color: var(--fg-on-dark-dim);
+  }
+
+  .pilot__next-list strong {
+    color: var(--fg-on-dark);
+  }
+
+  .pilot__next-list p {
+    margin: 0.25rem 0 0;
+    line-height: 1.45;
   }
 </style>
