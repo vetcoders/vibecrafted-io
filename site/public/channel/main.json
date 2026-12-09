@@ -1,32 +1,28 @@
 {
   "channel": "main",
-  "version": "4.6.1",
-  "archive_url": "https://vibecrafted.io/vibecrafted-v4.6.1.tar.gz",
-  "signature_url": "https://vibecrafted.io/vibecrafted-v4.6.1.tar.gz.sig",
+  "version": "4.6.2",
+  "archive_url": "https://vibecrafted.io/vibecrafted-v4.6.2.tar.gz",
+  "signature_url": "https://vibecrafted.io/vibecrafted-v4.6.2.tar.gz.sig",
   "sha256_url": "https://vibecrafted.io/SHA256SUMS",
   "public_key_url": "https://vibecrafted.io/vibecrafted-signing.pub",
-  "runtime_pack_url": "https://vibecrafted.io/Vibecrafted_RuntimePack_4.6.1-20261204-d294698f-darwin-arm64.tar.gz",
-  "dmg_url": "https://vibecrafted.io/Vibecrafted_4.6.1-20261204-d294698f.dmg",
+  "runtime_pack_url": "https://vibecrafted.io/Vibecrafted_RuntimePack_4.6.2-20261209-79189c48-darwin-arm64.tar.gz",
+  "dmg_url": "https://vibecrafted.io/Vibecrafted_4.6.2-20261209-79189c48.dmg",
   "release_manifest_url": "https://vibecrafted.io/release-output.json",
   "platforms": {
     "macos-arm64": {
-      "archive_url": "https://vibecrafted.io/vibecrafted-v4.6.1.tar.gz",
+      "archive_url": "https://vibecrafted.io/vibecrafted-v4.6.2.tar.gz",
       "vendored_foundations": false
     },
     "macos-x64": {
-      "archive_url": "https://vibecrafted.io/vibecrafted-v4.6.1.tar.gz",
+      "archive_url": "https://vibecrafted.io/vibecrafted-v4.6.2.tar.gz",
       "vendored_foundations": false
     },
     "linux-x64": {
-      "archive_url": "https://vibecrafted.io/vibecrafted-v4.6.1.tar.gz",
-      "vendored_foundations": false,
-      "runtime_pack_url": "https://vibecrafted.io/Vibecrafted_RuntimePack_4.6.1-20261204-d294698f-linux-x64.tar.gz",
-      "signature_url": "https://vibecrafted.io/Vibecrafted_RuntimePack_4.6.1-20261204-d294698f-linux-x64.tar.gz.sig",
-      "sha256_url": "https://vibecrafted.io/Vibecrafted_RuntimePack_4.6.1-20261204-d294698f-linux-x64.tar.gz.sha256",
-      "source_revision": "d294698fcea1ec6ff55f99215f7296a26891db96"
+      "archive_url": "https://vibecrafted.io/vibecrafted-v4.6.2.tar.gz",
+      "vendored_foundations": false
     },
     "linux-arm64": {
-      "archive_url": "https://vibecrafted.io/vibecrafted-v4.6.1.tar.gz",
+      "archive_url": "https://vibecrafted.io/vibecrafted-v4.6.2.tar.gz",
       "vendored_foundations": false
     },
     "windows-x64": {
