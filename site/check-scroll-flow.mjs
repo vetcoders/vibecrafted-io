@@ -174,10 +174,15 @@ assert.doesNotMatch(
   /hero\.heading\.pre\}<span class="hero__heading-dot">/,
   'Hero mid-phrase lead-in must not carry a brand-colored period.',
 );
+assert.doesNotMatch(
+  heroSection,
+  /PlaygroundTui|hero__playground|href="#playground"/,
+  'Hero does not embed the operator cockpit.',
+);
 assert.match(
   heroSection,
-  /PlaygroundTui/,
-  'Hero mounts the operator TUI in-document, not a nested iframe or a screenshot.',
+  /href="\/playground\/"/,
+  'Hero secondary CTA opens the standalone playground.',
 );
 assert.doesNotMatch(
   heroSection,
@@ -249,8 +254,13 @@ assert.match(
 const navV2 = read('src/components/SiteNavV2.svelte');
 assert.match(
   navV2,
-  /href: `\$\{langPrefix\}\/#playground`/,
-  'PLAYGROUND routes to the in-document TUI, not the marble board.',
+  /href: '\/playground\/'/,
+  'PLAYGROUND opens the standalone page for both languages.',
+);
+assert.doesNotMatch(
+  navV2,
+  /#playground/,
+  'Nav must not keep the in-document playground anchor.',
 );
 assert.match(
   navV2,

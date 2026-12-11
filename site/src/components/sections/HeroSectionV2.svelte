@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { Lang } from '../../lib/i18n';
-  import PlaygroundTui from '../PlaygroundTui.svelte';
 
   export interface HeroData {
     ariaLabel: string;
@@ -34,9 +33,6 @@
   const headingAccentDot = $derived(hero.heading.accent.endsWith('.') ? '.' : '');
 
   const installHref = $derived(lang === 'pl' ? '/pl/install/' : '/en/install/');
-  const playgroundTitle = $derived(
-    lang === 'pl' ? 'Playground operatora' : 'Operator playground',
-  );
 </script>
 
 <section class={`hero hero--${lang}`} id="hero" aria-label={hero.ariaLabel}>
@@ -62,14 +58,10 @@
       <a class="hero__cta hero__cta--primary" href={installHref}>
         {hero.ctaPrimary}<span class="hero__cta-arrow" aria-hidden="true">→</span>
       </a>
-      <a class="hero__cta hero__cta--ghost" href="#playground">
+      <a class="hero__cta hero__cta--ghost" href="/playground/">
         {hero.ctaSecondary}
       </a>
     </div>
-  </div>
-
-  <div class="hero__stage hero__playground" id="playground" aria-label={playgroundTitle}>
-    <PlaygroundTui />
   </div>
 </section>
 
@@ -78,9 +70,8 @@
     position: relative;
     isolation: isolate;
     display: grid;
-    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    gap: 24px 32px;
     width: 100%;
     height: 100dvh;
     max-height: 100dvh;
@@ -104,21 +95,8 @@
     flex-direction: column;
     align-items: flex-start;
     min-width: 0;
-    max-width: 16rem;
-  }
-
-  .hero__stage {
-    position: relative;
-    z-index: 2;
-    min-width: 0;
     width: 100%;
-    height: min(680px, calc(100dvh - 128px));
-    min-height: 360px;
-    border: 0;
-    border-radius: 0;
-    overflow: hidden;
-    background: transparent;
-    box-shadow: none;
+    max-width: var(--v2-max-width);
   }
 
   .hero__eyebrow {
@@ -247,10 +225,6 @@
       display: block;
     }
 
-    .hero__stage {
-      display: none;
-    }
-
     .hero__copy {
       margin: 24px 0 48px;
     }
@@ -258,23 +232,16 @@
 
   @media (max-width: 720px) {
     .hero {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       height: auto;
       max-height: none;
       min-height: 100dvh;
       padding: 88px 20px 32px;
-      gap: 20px;
-      align-items: stretch;
+      align-items: center;
     }
 
     .hero__copy {
       max-width: none;
-    }
-
-    .hero__stage {
-      width: 100%;
-      height: min(62dvh, 560px);
-      min-height: 320px;
     }
   }
 
