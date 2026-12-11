@@ -19,7 +19,6 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_PATH = REPO_ROOT / "docs" / "content-truth.manifest.json"
 FRAMEWORK_DOCS_PREFIX = "framework/docs/"
 CARRIED_DOCS_PREFIX = "vibecrafted/docs/"
-MAX_CARRIED_DOC_BYTES = 2_000_000
 
 
 def load_manifest(path: Path = MANIFEST_PATH) -> dict:
@@ -89,8 +88,6 @@ def carried_framework_docs(site_public: Path = SITE_PUBLIC) -> frozenset[str]:
             rel = Path(name[len(CARRIED_DOCS_PREFIX) :])
             if (
                 not member.isfile()
-                or member.size <= 0
-                or member.size > MAX_CARRIED_DOC_BYTES
                 or rel.is_absolute()
                 or not rel.parts
                 or ".." in rel.parts
@@ -107,6 +104,7 @@ def validate_manifest(
     site_public: Path = SITE_PUBLIC,
 ) -> list[str]:
     missing: list[str] = []
+    has_framework = (repo_root / "framework").exists()
     carried_rels: frozenset[str] | None = None
 
     def archive_has(rel: str) -> bool:
@@ -120,7 +118,7 @@ def validate_manifest(
         source_path, checkable = resolve_source(source, repo_root=repo_root)
         if checkable and source_path is not None and not source_path.is_file():
             rel = _framework_docs_rel(source)
-            if rel is None or not archive_has(rel):
+            if has_framework or rel is None or not archive_has(rel):
                 missing.append(source)
         for consumer in mapping.get("consumers", []):
             target = repo_root / consumer["file"]

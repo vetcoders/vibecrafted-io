@@ -104,6 +104,14 @@ class ContentTruthCarriedReleaseTests(unittest.TestCase):
             )
         self.assertFalse((self.root / "framework").exists())
 
+    def test_missing_doc_in_local_framework_stays_missing(self) -> None:
+        self._seal_archive({"vibecrafted/docs/FOUNDATION.md": b"# Foundation\n"})
+        (self.root / "framework" / "docs").mkdir(parents=True)
+        missing = truth.validate_manifest(
+            self._manifest(), repo_root=self.root, site_public=self.public
+        )
+        self.assertEqual(missing, ["framework/docs/FOUNDATION.md"])
+
     def test_invalid_consumer_still_fails(self) -> None:
         self._seal_archive({"vibecrafted/docs/FOUNDATION.md": b"# Foundation\n"})
         manifest = self._manifest()
