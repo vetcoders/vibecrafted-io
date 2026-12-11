@@ -39,7 +39,7 @@
     { ...(navLabels.v2Anchors.runtime as AnchorCopy), href: `${langPrefix}/#operator` },
     { ...(navLabels.v2Anchors.aicx as AnchorCopy), href: `${langPrefix}/aicx/`, isPage: true, pageMatch: `${langPrefix}/aicx/` },
     { ...(navLabels.v2Anchors.marbles as AnchorCopy), href: `${langPrefix}/#marbles` },
-    { ...(navLabels.v2Anchors.playground as AnchorCopy), href: `${langPrefix}/#playground` },
+    { ...(navLabels.v2Anchors.playground as AnchorCopy), href: '/playground/' },
     { ...(navLabels.v2Anchors.dou as AnchorCopy), href: `${langPrefix}/dou/`, isPage: true, pageMatch: `${langPrefix}/dou/` },
     { ...(navLabels.v2Anchors.pricing as AnchorCopy), href: `${langPrefix}/#commercial` },
     { ...(navLabels.v2Anchors.faq as AnchorCopy), href: `${langPrefix}/faq/`, isPage: true, pageMatch: `${langPrefix}/faq/` },

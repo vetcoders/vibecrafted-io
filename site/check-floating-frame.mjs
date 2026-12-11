@@ -76,8 +76,9 @@ const product = read('src/components/sections/SectionProductSurface.astro');
 const floating = read('src/components/FloatingProductProof.svelte');
 const termWin = read('src/components/TerminalWindow.astro');
 
-assert.match(hero, /PlaygroundTui/, 'Hero mounts the operator TUI in-document.');
-assert.match(hero, /hero__playground/, 'Hero playground host stays, without an iframe.');
+assert.doesNotMatch(hero, /PlaygroundTui/, 'Hero does not mount the operator TUI in-document.');
+assert.doesNotMatch(hero, /hero__playground/, 'Hero does not keep an embedded playground host.');
+assert.match(hero, /href="\/playground\/"/, 'Hero secondary CTA opens the standalone playground.');
 assert.doesNotMatch(hero, /<iframe/i, 'Hero must not nest an iframe.');
 assert.doesNotMatch(
   hero,

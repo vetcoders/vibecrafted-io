@@ -18,12 +18,17 @@ const product = read('src/components/sections/SectionProductSurface.astro');
 const floating = read('src/components/FloatingProductProof.svelte');
 const css = read('src/styles/terminal-window.css');
 
-assert.match(hero, /PlaygroundTui/, 'Hero mounts the operator TUI in-document.');
+assert.doesNotMatch(hero, /PlaygroundTui/, 'Hero does not mount the operator TUI in-document.');
 assert.doesNotMatch(hero, /<iframe/i, 'Hero must not nest an iframe — preview sandboxes kill nested frames.');
-assert.match(
+assert.doesNotMatch(
   hero,
   /minmax\(0,\s*16rem\)/,
-  'Hero copy yields width so the TUI can breathe on a narrow preview.',
+  'Hero is a single column; the 16rem track existed for the embedded TUI.',
+);
+assert.match(
+  hero,
+  /max-width:\s*var\(--v2-max-width\)/,
+  'Hero copy uses the existing content measure.',
 );
 
 const tui = read('src/components/PlaygroundTui.svelte');
@@ -59,4 +64,4 @@ assert.match(css, /\.vc-termwin__titlebar/);
 assert.match(css, /\.vc-termwin__dot--close/);
 assert.match(css, /\.vc-termwin__body img/);
 
-console.log('Product frame structure passed: playground on hero, chrome on floating + tiles.');
+console.log('Product frame structure passed: hero links to standalone playground, chrome on floating + tiles.');
