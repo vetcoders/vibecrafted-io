@@ -109,6 +109,8 @@ const labels = (await loadCopy('contact', lang)) as {
 </aside>
 
 <script>
+  import { acceptContactRelaySuccess } from '../lib/contact-delivery.mjs';
+
   const SENDING = { en: 'Sending…', pl: 'Wysyłanie…' };
   const OK = { en: "Sent. We'll reply if it's a fit.", pl: 'Wysłane. Odezwiemy się, jeśli to pasuje.' };
   const ERR = { en: 'Could not send. Try email instead.', pl: 'Nie udało się wysłać. Spróbuj mejlem.' };
@@ -140,7 +142,8 @@ const labels = (await loadCopy('contact', lang)) as {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data),
           });
-          if (res.ok) {
+          const bodyText = await res.text();
+          if (acceptContactRelaySuccess(res.status, bodyText)) {
             form.reset();
             if (status) status.textContent = OK[lang];
           } else if (status) {

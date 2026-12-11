@@ -19,6 +19,7 @@
     "smoke:product-frame": "node check-product-frame.mjs",
     "smoke:v2-search": "node check-v2-search.mjs",
     "smoke:i18n-parity": "node check-i18n-parity.mjs",
+    "smoke:contact-delivery": "node check-contact-delivery.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },

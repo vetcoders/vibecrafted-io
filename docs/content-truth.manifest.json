@@ -4,7 +4,8 @@
     "This is a human-maintained truth map for public site surfaces.",
     "Statuses use: match, partial, contradiction, stale.",
     "Canonical docs are the first stop; site copy should compress them, not fork them.",
-    "Source paths point at the framework/ mirror (canonical runtime docs); consumers live under site/."
+    "Source paths point at the framework/ mirror (canonical runtime docs); consumers live under site/.",
+    "Checkouts without a local framework tree treat framework/docs sources as present when they exist as regular members of the SHA256SUMS-verified carried site/public/vibecrafted-v*.tar.gz. Validation does not write a local framework/ tree."
   ],
   "mappings": [
     {
