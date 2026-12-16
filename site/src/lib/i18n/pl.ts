@@ -107,9 +107,9 @@ export const pl = {
   },
   v2Pages: {
     landing: {
-      title: "Vibecrafted — AI potrafi pisać. Dowód rozstrzyga.",
+      title: "Vibecrafted — agenci AI w Twoim terminalu",
       description:
-        "Wizja struktury, trwała intencja, usta na Slacku i bramki. Loctree · Aicx · vc-slack · Vibecrafted.",
+        "Uruchamiaj agentów AI w terminalu, wracaj do ich sesji i sprawdzaj zmiany w kodzie przed scaleniem.",
     },
     faq: {
       title: "Vibecrafted · FAQ",

@@ -47,8 +47,7 @@ const version = channel.version;
 const archiveHref = `/vibecrafted-v${version}.tar.gz`;
 const cmd = 'curl -fsSL https://vibecrafted.io/install.sh | bash';
 const win = "wsl bash -c 'curl -fsSL https://vibecrafted.io/install.sh | bash'";
-const next =
-  'vibecrafted workflow claude -p "Read this repo and name the first fix."';
+const next = 'vibecrafted --version';
 const archiveName = `vibecrafted-v${version}.tar.gz`;
 ---
 
@@ -56,9 +55,7 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
   <header class="install-reference__head">
     <h1 id="install-reference-title">{pl ? 'Instalacja' : 'Install'}</h1>
     <p class="install-reference__lead">
-      {pl
-        ? `macOS, Linux i Windows. Ten sam kanał ${version}.`
-        : `macOS, Linux, and Windows. Same ${version} channel.`}
+      {pl ? 'Wybierz system i sposób instalacji.' : 'Choose your operating system and installation method.'}
     </p>
   </header>
 
@@ -66,8 +63,8 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
     <h2>{pl ? 'W zestawie' : 'Included'}</h2>
     <ul>
       <li>CLI</li>
-      <li>vc-frame</li>
-      <li>{pl ? 'skille i kwity' : 'skills and receipts'}</li>
+      <li>{pl ? 'Sesje terminala (vc-frame)' : 'Terminal sessions (vc-frame)'}</li>
+      <li>{pl ? 'umiejętności agentów i raporty' : 'agent skills and reports'}</li>
       <li>macOS · Linux · Windows</li>
     </ul>
   </aside>
@@ -91,8 +88,13 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
           </a>
           <p class="install-reference__or">
             {pl
-              ? 'Najprościej: wklej poniższe polecenie w Terminalu — instaluje aplikację i pasujący Runtime Pack razem (macOS 14+, Apple Silicon; bez Xcode). Wolisz sam: pobierz podpisany i notaryzowany DMG, przeciągnij aplikację do Programów, uruchom ją i wybierz w pasku menu Vibecrafted → Republish anyway…, aby opublikować jej narzędzia.'
-              : 'Simplest: paste the command below into Terminal — it installs the app and its matching Runtime Pack together (macOS 14+, Apple Silicon; no Xcode needed). Prefer to do it by hand: download the signed and notarized DMG, drag the app to Applications, launch it and choose Vibecrafted → Republish anyway… in the menu bar to publish its tools.'}
+              ? 'Otwórz plik DMG, przeciągnij Vibecrafted do folderu Aplikacje i uruchom program. Jeśli pojawi się pytanie o instalację lub aktualizację narzędzi, potwierdź.'
+              : 'Open the DMG, drag Vibecrafted to Applications and open the app. If prompted, install or update the command-line tools.'}
+          </p>
+          <p class="install-reference__or">
+            {pl
+              ? 'Możesz też wkleić poniższe polecenie w Terminalu. Zainstaluje aplikację i narzędzia razem. Wymaga komputera Mac z układem Apple i systemem macOS 14 lub nowszym.'
+              : 'Or paste the command below into Terminal to install the app and tools together. Requires a Mac with Apple silicon running macOS 14 or later.'}
           </p>
         </div>
       )}
@@ -181,7 +183,10 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
   </div>
 
   <div class="install-reference__next">
-    <h2>{pl ? 'Potem' : 'Then'}</h2>
+    <h2>{pl ? 'Sprawdź instalację' : 'Verify the installation'}</h2>
+    <p class="install-reference__or">
+      {pl ? 'Otwórz nowe okno terminala i sprawdź wersję narzędzi.' : 'Open a new terminal window and check the installed version.'}
+    </p>
     <div class="install-reference__cmd">
       <pre><code>{next}</code></pre>
       <CopyButton
@@ -197,8 +202,8 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
   <aside class="install-reference__note">
     <p>
       {pl
-        ? 'Archiwum zawiera źródła. Na macOS aplikacja i Runtime Pack muszą pochodzić z tego samego wydania; curl nie podmienia działającej aplikacji.'
-        : 'The archive contains sources. On macOS the app and Runtime Pack must belong to the same release; curl does not replace a running app.'}
+        ? 'Archiwum zawiera kod źródłowy. Jeśli aktualizujesz aplikację na Macu, zamknij ją przed instalacją.'
+        : 'The archive contains source code. If you’re updating the Mac app, quit it before installing.'}
     </p>
   </aside>
 </section>

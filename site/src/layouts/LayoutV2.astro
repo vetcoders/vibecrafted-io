@@ -11,6 +11,7 @@
  * No nav/footer baked in — the page owns layout (handoff § 3.2: Nav is
  * absolute positioned inside Hero section, not a global top bar).
  */
+import glass from "../assets/presence/glass.jpg";
 import { ClientRouter } from "astro:transitions";
 import type { Lang } from "../lib/i18n";
 import SiteNavV2 from "../components/SiteNavV2.svelte";
@@ -108,6 +109,9 @@ const jsonLd = JSON.stringify({
   name: title,
   description,
   url: canonicalUrl,
+  primaryImageOfPage: ogImage.startsWith("/og/landing-")
+    ? new URL(glass.src, siteUrl).href
+    : undefined,
   inLanguage: lang,
   isPartOf: {
     "@type": "WebSite",

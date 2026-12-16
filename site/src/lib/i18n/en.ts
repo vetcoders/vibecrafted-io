@@ -86,9 +86,9 @@ export const en = {
   },
   v2Pages: {
     landing: {
-      title: "Vibecrafted — AI can write. Evidence decides.",
+      title: "Vibecrafted — AI coding agents in your terminal",
       description:
-        "Structural vision, durable intent, a Slack mouth, and gates. Loctree · Aicx · vc-slack · Vibecrafted.",
+        "Run AI coding agents in your terminal, resume their sessions and review code changes before you merge.",
     },
     faq: {
       title: "Vibecrafted · FAQ",
