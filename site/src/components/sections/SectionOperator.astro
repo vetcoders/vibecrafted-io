@@ -93,34 +93,28 @@ const nextTitle = quickstartEntry.data.title as string;
       ))}
     </div>
 
-    {/* 3.6.0 cockpit strip — real vc-frame screenshots from the framework docs assets. */}
     <div class="op__cockpit" id="vc-frame">
       <div class="op__cockpit-copy">
-        <span class="op__cockpit-kicker">VC-FRAME 0.46 · COCKPIT</span>
+        <span class="op__cockpit-kicker">VC-FRAME · DEMO</span>
         <h3 class="op__cockpit-heading">
-          Host chrome above, guest workspaces below
-          <span class="brand-dot">.</span>
+          {lang === 'pl' ? 'Każdy projekt ma własne karty' : 'Each project has its own tabs'}<span class="brand-dot">.</span>
         </h3>
         <p class="op__cockpit-body">
-          The Operator Frame is pinned host chrome — Dashboard, Active runs,
-          Config, Doctor, Projects — welded into every dispatch layout and
-          never moving with sessions. Workspaces below it are guests: they
-          flow with ⌘-arrows and die with their sessions, each carrying
-          Overview, Agents, and Shell organs. Voc is the host console, pulled
-          out of the guest tab row; Panels carry the interactive-agent layer,
-          global or project scope.
+          {lang === 'pl'
+            ? 'Wybierz sesję po lewej, a potem kartę u góry. W jednej karcie możesz otworzyć dwa panele, żeby przeglądać kod i śledzić wyniki testów obok siebie.'
+            : 'Choose a session on the left, then a tab at the top. Open two panes in a tab to review code alongside the test results.'}
         </p>
       </div>
       <figure class="op__cockpit-figure">
         <img
-          src="/assets/vc-frame/vc-frame-cockpit.png"
-          alt="vc-frame operator cockpit with session rail and active dispatch panes"
-          width="1600"
-          height="900"
+          src="/assets/product/cockpit.svg"
+          alt={lang === 'pl' ? 'Przegląd kodu obok wyników testów' : 'Code review beside test results'}
+          width="1280"
+          height="800"
           loading="lazy"
           decoding="async"
         />
-        <figcaption>vc-frame cockpit — example layout. Rail items in this figure do not open a session.</figcaption>
+        <figcaption>{lang === 'pl' ? 'Przykładowy układ paneli' : 'Example pane layout'}</figcaption>
       </figure>
       {/* Anatomy slot: live DOM, not a capture — the host/guest design target. */}
       <FrameAnatomy />

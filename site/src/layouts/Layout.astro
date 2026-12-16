@@ -21,7 +21,7 @@ const {
   title,
   description = "Orchestration runtime for CLI coding agents.",
   lang = "en",
-  ogImage = "/presence/og-image.png",
+  ogImage = `/og/landing-${lang}.png`,
   ogType = "website",
 } = Astro.props as Props;
 
@@ -187,8 +187,8 @@ const primaryLinks = [
     <meta content={title} property="og:title" />
     <meta content={description} property="og:description" />
     <meta content={ogImageUrl} property="og:image" />
-    <meta content="1536" property="og:image:width" />
-    <meta content="1024" property="og:image:height" />
+    <meta content="1200" property="og:image:width" />
+    <meta content="630" property="og:image:height" />
     <meta content="image/png" property="og:image:type" />
     <meta content={description ?? title} property="og:image:alt" />
     <meta content={ogType} property="og:type" />

@@ -20,7 +20,7 @@ const canonicalPath = Astro.url.pathname
   .replace(/\/index\.html$/, "/")
   .replace(/\.html$/, "/");
 const canonicalUrl = new URL(canonicalPath || "/", siteUrl).href;
-const ogImageUrl = new URL("/presence/og-image.png", siteUrl).href;
+const ogImageUrl = new URL(`/og/landing-${lang}.png`, siteUrl).href;
 const ogLocale = lang === "pl" ? "pl_PL" : "en_US";
 const alternates = getLocaleAlternates(canonicalPath || "/");
 const alternateOgLocale = getAlternateLocale(lang);
