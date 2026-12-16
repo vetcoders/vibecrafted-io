@@ -47,9 +47,9 @@ if (!installManifestEntry) throw new Error(`Missing i18n entry: ${lang}/install-
 const nextTitle = installManifestEntry.data.title as string;
 const floatingAria =
   lang === 'pl'
-    ? 'Dowód produktu — pływająca, skalowalna ramka'
-    : 'Product proof — floating resizable frame';
-const browseLabel = lang === 'pl' ? 'Przeglądaj zrzuty' : 'Browse captures';
+    ? 'Przykładowe widoki aplikacji'
+    : 'Illustrated workspace examples';
+const browseLabel = lang === 'pl' ? 'Przeglądaj ilustracje' : 'Browse illustrations';
 ---
 
 <SectionShell
