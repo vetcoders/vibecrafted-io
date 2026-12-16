@@ -53,23 +53,10 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
 
 <section class="install-reference" aria-labelledby="install-reference-title">
   <header class="install-reference__head">
-    <h1 id="install-reference-title">{pl ? 'Instalacja' : 'Install'}</h1>
-    <p class="install-reference__lead">
-      {pl ? 'Wybierz system i sposób instalacji.' : 'Choose your operating system and installation method.'}
-    </p>
+    <h1 id="install-reference-title">{pl ? 'Zainstaluj Vibecrafted' : 'Install Vibecrafted'}</h1>
   </header>
 
-  <aside class="install-reference__got">
-    <h2>{pl ? 'W zestawie' : 'Included'}</h2>
-    <ul>
-      <li>CLI</li>
-      <li>{pl ? 'Sesje terminala (vc-frame)' : 'Terminal sessions (vc-frame)'}</li>
-      <li>{pl ? 'umiejętności agentów i raporty' : 'agent skills and reports'}</li>
-      <li>macOS · Linux · Windows</li>
-    </ul>
-  </aside>
-
-  <div class="install-reference__os" role="tablist" aria-label={pl ? 'System' : 'Operating system'}>
+  <div class="install-reference__os" role="radiogroup" aria-label={pl ? 'System' : 'Operating system'}>
     <input type="radio" name="install-os" id="os-mac" checked />
     <input type="radio" name="install-os" id="os-linux" />
     <input type="radio" name="install-os" id="os-win" />
@@ -79,41 +66,42 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
       <label for="os-win">Windows</label>
     </div>
 
-    <div class="panel panel-unix" data-for="mac linux">
-      {channel.dmg_url && (
-        <div class="install-reference__mac-app">
-          <a class="install-reference__dl" href={channel.dmg_url}>
-            {pl ? `Pobierz aplikację macOS ${version}` : `Download macOS app ${version}`}
-            <span aria-hidden="true">→</span>
-          </a>
-          <p class="install-reference__or">
-            {pl
-              ? 'Otwórz plik DMG, przeciągnij Vibecrafted do folderu Aplikacje i uruchom program. Jeśli pojawi się pytanie o instalację lub aktualizację narzędzi, potwierdź.'
-              : 'Open the DMG, drag Vibecrafted to Applications and open the app. If prompted, install or update the command-line tools.'}
-          </p>
-          <p class="install-reference__or">
-            {pl
-              ? 'Możesz też wkleić poniższe polecenie w Terminalu. Zainstaluje aplikację i narzędzia razem. Wymaga komputera Mac z układem Apple i systemem macOS 14 lub nowszym.'
-              : 'Or paste the command below into Terminal to install the app and tools together. Requires a Mac with Apple silicon running macOS 14 or later.'}
-          </p>
-        </div>
-      )}
-      <div class="install-reference__cmd">
-        <pre><code>{cmd}</code></pre>
-        <CopyButton
-          client:load
-          class="install-reference__copy"
-          textToCopy={cmd}
-          defaultLabel={pl ? 'Kopiuj' : 'Copy'}
-          copiedLabel={pl ? 'Skopiowano' : 'Copied'}
-        />
+    {channel.dmg_url && (
+      <div class="panel panel-mac">
+        <a class="install-reference__dl" href={channel.dmg_url}>
+          {pl ? 'Pobierz na Maca' : 'Download for Mac'}
+          <span aria-hidden="true">↓</span>
+        </a>
+        <p class="install-reference__or">Vibecrafted {version} · macOS 14+ · Apple silicon</p>
+        <ol>
+          <li>{pl ? 'Otwórz pobrany plik DMG.' : 'Open the downloaded DMG.'}</li>
+          <li>{pl ? 'Przeciągnij Vibecrafted do folderu Aplikacje.' : 'Drag Vibecrafted to Applications.'}</li>
+          <li>{pl
+            ? 'Uruchom Vibecrafted z folderu Aplikacje. Jeśli pojawi się pytanie o instalację lub aktualizację narzędzi, potwierdź.'
+            : 'Open Vibecrafted from Applications. If asked, confirm the installation or update of the command-line tools.'}</li>
+        </ol>
       </div>
-      <p class="install-reference__or">{pl ? 'albo pobierz archiwum' : 'or download the archive'}</p>
-      <a class="install-reference__dl" href={archiveHref} download={archiveName}>
-        {pl ? `Pobierz ${archiveName}` : `Download ${archiveName}`}
-        <span aria-hidden="true">→</span>
-      </a>
-    </div>
+    )}
+
+    {['mac', 'linux'].map((os) => (
+      <div class={`panel panel-${os}`}>
+        <details open={os === 'linux' || !channel.dmg_url}>
+          <summary>{pl ? 'Instalacja przez terminal' : 'Install from the terminal'}</summary>
+          <p>{pl ? 'Wklej polecenie i potwierdź instalację klawiszem Y, a następnie Enter.' : 'Paste the command, then press Y and Enter to confirm.'}</p>
+          <div class="install-reference__cmd">
+            <pre><code>{cmd}</code></pre>
+            <CopyButton
+              client:load
+              class="install-reference__copy"
+              textToCopy={cmd}
+              defaultLabel={pl ? 'Kopiuj' : 'Copy'}
+              copiedLabel={pl ? 'Skopiowano' : 'Copied'}
+            />
+          </div>
+          <p>{pl ? 'Sprawdź wersję w nowym oknie terminala' : 'Check the version in a new terminal window'} · <code>{next}</code></p>
+        </details>
+      </div>
+    ))}
 
     <div class="panel panel-win" data-for="win">
       {nativeWindows ? (
@@ -170,70 +158,27 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
           />
         </div>
       </details>
-      <p class="install-reference__or">
-        {pl
-          ? 'Dla osób budujących samodzielnie dostępne są również źródła.'
-          : 'Sources are also available for people building the product themselves.'}
-      </p>
-      <a class="install-reference__dl" href={archiveHref} download={archiveName}>
-        {pl ? `Pobierz ${archiveName}` : `Download ${archiveName}`}
-        <span aria-hidden="true">→</span>
-      </a>
     </div>
   </div>
 
-  <div class="install-reference__next">
-    <h2>{pl ? 'Sprawdź instalację' : 'Verify the installation'}</h2>
-    <p class="install-reference__or">
-      {pl ? 'Otwórz nowe okno terminala i sprawdź wersję narzędzi.' : 'Open a new terminal window and check the installed version.'}
-    </p>
-    <div class="install-reference__cmd">
-      <pre><code>{next}</code></pre>
-      <CopyButton
-        client:load
-        class="install-reference__copy"
-        textToCopy={next}
-        defaultLabel={pl ? 'Kopiuj' : 'Copy'}
-        copiedLabel={pl ? 'Skopiowano' : 'Copied'}
-      />
-    </div>
-  </div>
-
-  <aside class="install-reference__note">
-    <p>
-      {pl
-        ? 'Archiwum zawiera kod źródłowy. Jeśli aktualizujesz aplikację na Macu, zamknij ją przed instalacją.'
-        : 'The archive contains source code. If you’re updating the Mac app, quit it before installing.'}
-    </p>
-  </aside>
+  <footer>
+    <a href={archiveHref} download={archiveName}>
+      {pl ? 'Pobierz kod źródłowy' : 'Download source code'} · {version} (.tar.gz)
+    </a>
+  </footer>
 </section>
 
 <style>
   .install-reference {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(14rem, 0.7fr);
-    grid-template-areas:
-      "head got"
-      "os got"
-      "next got"
-      "note note";
-    column-gap: 3.5rem;
-    row-gap: 2rem;
-    align-items: start;
-    width: min(100% - 3rem, 64rem);
+    width: min(100% - 3rem, 42rem);
     margin: 0 auto;
     padding: 80px 0 64px;
     min-height: calc(100dvh - 72px);
     color: var(--v2-fg-on-dark, #f4f4f5);
     font-family: var(--v2-font-body, Inter, sans-serif);
+    line-height: 1.55;
     box-sizing: border-box;
   }
-
-  .install-reference__head { grid-area: head; }
-  .install-reference__os { grid-area: os; }
-  .install-reference__next { grid-area: next; }
-  .install-reference__note { grid-area: note; }
-  .install-reference__got { grid-area: got; }
 
   .install-reference__head h1 {
     margin: 0 0 0.5rem;
@@ -243,12 +188,17 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
     letter-spacing: -0.03em;
   }
 
-  .install-reference__lead {
-    margin: 0;
-    color: var(--v2-fg-on-dark-dim, #a1a1aa);
-    font-size: 1.05rem;
-    line-height: 1.5;
+  .install-reference__os { margin-top: 1.75rem; }
+  .install-reference__os:has(input:focus-visible) .install-reference__tabs {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
   }
+  .install-reference ol { padding-left: 1.35rem; margin: 1.6rem 0; }
+  .install-reference li { padding-left: 0.4rem; margin-bottom: 0.6rem; }
+  .install-reference summary { cursor: pointer; }
+  .install-reference details { padding: 1rem 0; border-top: 1px solid #52525b; }
+  .install-reference footer { margin-top: 1.5rem; font-size: 0.875rem; }
+  .install-reference footer a { color: inherit; text-decoration: underline; }
 
   .install-reference__os input {
     position: absolute;
@@ -293,15 +243,8 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
     display: none;
   }
 
-  #os-mac:checked ~ .panel-unix,
-  #os-linux:checked ~ .panel-unix {
-    display: block;
-  }
-
-  #os-linux:checked ~ .panel-unix .install-reference__mac-app {
-    display: none;
-  }
-
+  #os-mac:checked ~ .panel-mac,
+  #os-linux:checked ~ .panel-linux,
   #os-win:checked ~ .panel-win {
     display: block;
   }
@@ -341,7 +284,7 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
 
   .install-reference__or {
     margin: 1rem 0 0.75rem;
-    color: #71717a;
+    color: var(--v2-fg-on-dark-dim, #b4b4bd);
     font-size: 0.9rem;
   }
 
@@ -364,70 +307,12 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
     border-color: #f4f4f5;
   }
 
-  .install-reference__next h2 {
-    margin: 0 0 0.75rem;
-    font-family: var(--v2-font-display, "Instrument Serif", serif);
-    font-size: 1.6rem;
-    font-weight: 400;
-  }
-
-  .install-reference__got {
-    padding: 1.4rem 1.5rem 1.5rem;
-    border: 1px solid #27272a;
-    border-radius: 10px;
-    background: #121214;
-  }
-
-  .install-reference__got h2 {
-    margin: 0 0 0.9rem;
-    font-family: var(--v2-font-mono, "JetBrains Mono", ui-monospace, monospace);
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #71717a;
-  }
-
-  .install-reference__got ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .install-reference__got li {
-    padding: 0.55rem 0;
-    border-top: 1px solid #27272a;
-    color: #f4f4f5;
-    font-size: 0.95rem;
-  }
-
-  .install-reference__got li:first-child {
-    border-top: 0;
-    padding-top: 0;
-  }
-
-  .install-reference__note {
-    padding-top: 0.25rem;
-    color: #71717a;
-    font-size: 0.9rem;
-    line-height: 1.55;
-    max-width: 40rem;
-  }
-
-  .install-reference__note p {
-    margin: 0;
-  }
-
-  @media (max-width: 860px) {
-    .install-reference {
-      grid-template-columns: 1fr;
-      grid-template-areas:
-        "head"
-        "os"
-        "next"
-        "got"
-        "note";
-    }
+  .panel-mac .install-reference__dl {
+    background: #f4f4f5;
+    color: #141414;
+    font: 600 1rem var(--v2-font-body, Inter, sans-serif);
+    letter-spacing: normal;
+    text-transform: none;
   }
 
   @media (max-width: 640px) {
@@ -438,10 +323,6 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
 
     .install-reference__cmd {
       grid-template-columns: 1fr;
-    }
-
-    .install-reference__tabs {
-      width: 100%;
     }
 
     .install-reference__tabs {
