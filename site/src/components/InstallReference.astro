@@ -68,7 +68,13 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
 
     {channel.dmg_url && (
       <div class="panel panel-mac">
-        <a class="install-reference__dl" href={channel.dmg_url}>
+        <a
+          class="install-reference__dl"
+          href={channel.dmg_url}
+          download
+          data-astro-reload
+          data-astro-prefetch="false"
+        >
           {pl ? 'Pobierz na Maca' : 'Download for Mac'}
           <span aria-hidden="true">↓</span>
         </a>
@@ -106,14 +112,26 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
     <div class="panel panel-win" data-for="win">
       {nativeWindows ? (
         <>
-          <a class="install-reference__dl" href={windows!.exe_url}>
+          <a
+            class="install-reference__dl"
+            href={windows!.exe_url}
+            download
+            data-astro-reload
+            data-astro-prefetch="false"
+          >
             {pl ? `Pobierz instalator Windows ${version} (.exe)` : `Download Windows installer ${version} (.exe)`}
             <span aria-hidden="true">→</span>
           </a>
           <p class="install-reference__or">
             {pl ? 'Windows x64. Pobierz i uruchom instalator — WSL nie jest wymagany.' : 'Windows x64. Download and run the installer — WSL is not required.'}
           </p>
-          <a class="install-reference__dl" href={windows!.msi_url}>
+          <a
+            class="install-reference__dl"
+            href={windows!.msi_url}
+            download
+            data-astro-reload
+            data-astro-prefetch="false"
+          >
             {pl ? 'Pobierz pakiet MSI' : 'Download MSI package'}
             <span aria-hidden="true">→</span>
           </a>
@@ -125,17 +143,22 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
             </p>
           )}
           <p class="install-reference__or">
-            <a href={`${windows!.exe_url}.sha256`}>EXE · SHA256</a>
+            <a href={`${windows!.exe_url}.sha256`} data-astro-reload data-astro-prefetch="false">EXE · SHA256</a>
             {' · '}
-            <a href={`${windows!.msi_url}.sha256`}>MSI · SHA256</a>
+            <a href={`${windows!.msi_url}.sha256`} data-astro-reload data-astro-prefetch="false">MSI · SHA256</a>
             {windows!.runtime_pack_url && (
               <>
                 {' · '}
-                <a href={windows!.runtime_pack_url}>Runtime Pack (.tar.gz)</a>
+                <a
+                  href={windows!.runtime_pack_url}
+                  download
+                  data-astro-reload
+                  data-astro-prefetch="false"
+                >Runtime Pack (.tar.gz)</a>
               </>
             )}
             {' · '}
-            <a href={windows!.release_manifest_url}>{pl ? 'Manifest wydania' : 'Release manifest'}</a>
+            <a href={windows!.release_manifest_url} data-astro-reload data-astro-prefetch="false">{pl ? 'Manifest wydania' : 'Release manifest'}</a>
           </p>
         </>
       ) : (
@@ -162,7 +185,12 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
   </div>
 
   <footer>
-    <a href={archiveHref} download={archiveName}>
+    <a
+      href={archiveHref}
+      download={archiveName}
+      data-astro-reload
+      data-astro-prefetch="false"
+    >
       {pl ? 'Pobierz kod źródłowy' : 'Download source code'} · {version} (.tar.gz)
     </a>
   </footer>
