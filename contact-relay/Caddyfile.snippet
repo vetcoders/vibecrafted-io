@@ -1,25 +1,61 @@
-# Vibecrafted contact mailer — Caddy wiring (same-origin /api/contact).
+# Vibecrafted site + contact mailer — Caddy wiring (same-origin /api/contact).
 #
-# Merge the `handle /api/contact` block into your EXISTING vibecrafted.io site
-# block on libraxis-vm. Order matters: the specific handle must come BEFORE the
-# catch-all file_server handle, or the static server swallows /api/contact.
+# Merge the redirects, headers, and `handle /api/contact` block into your
+# EXISTING vibecrafted.io site block on the deploy host. Order matters:
+# specific handles must come BEFORE the catch-all file_server handle, or the
+# static server swallows /api/contact.
 #
 # Full example block (adapt root/paths to your deploy — DEPLOY_ROOT in the Makefile):
 
 vibecrafted.io {
 	encode zstd gzip
 
-	# Security headers. HSTS is the one Caddy must add (meta tags cannot carry it).
-	# Keep this response policy aligned with the meta fallback emitted by all
-	# Astro layouts. `unsafe-inline` is currently required by Astro/Svelte's
-	# generated inline bootstrap and reactive style attributes.
+	# Security and protocol headers. HSTS is the one Caddy must add (meta tags
+	# cannot carry it). Alt-Svc clear avoids stale HTTP/3 upgrades during deploys.
+	# Keep CSP aligned with the meta fallback emitted by all Astro layouts.
+	# `unsafe-inline` is currently required by Astro/Svelte's generated inline
+	# bootstrap and reactive style attributes.
 	header {
+		Alt-Svc "clear"
 		Strict-Transport-Security "max-age=63072000; includeSubDomains"
 		Content-Security-Policy "default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://plausible.io; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://plausible.io; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests"
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "DENY"
 		Referrer-Policy "strict-origin-when-cross-origin"
 	}
+
+	# Always revalidate install pages so browsers pick up the latest release links.
+	@install_pages path /en/install* /pl/install*
+	header @install_pages {
+		Cache-Control "no-cache"
+	}
+
+	# Force download and long-lived immutable caching for versioned installers.
+	@installers path *.dmg *.exe *.msi
+	header @installers {
+		Content-Disposition "attachment"
+		Cache-Control "public, max-age=31536000, immutable"
+	}
+
+	# Server-side 302 redirects eliminate client-side meta-refresh flash.
+	# Root redirect preserves query string (exact `/` match → `/en/` or `/en/?...`).
+	redir / /en{uri} 302
+
+	# 12 locale-free and legacy aliases from site/astro.config.mjs (with and without trailing `/`).
+	@redir_dou path /dou /dou/
+	redir @redir_dou /en/dou/ 302
+	@redir_faq path /faq /faq/ /presence/faq /presence/faq/
+	redir @redir_faq /en/faq/ 302
+	@redir_framework path /framework /framework/ /presence/framework /presence/framework/
+	redir @redir_framework /en/framework/ 302
+	@redir_install path /install /install/ /presence/install /presence/install/
+	redir @redir_install /en/install/ 302
+	@redir_aicx path /aicx /aicx/ /presence/aicx /presence/aicx/
+	redir @redir_aicx /en/aicx/ 302
+	@redir_pilot path /pilot /pilot/
+	redir @redir_pilot /en/pilot/ 302
+	@redir_quickstart path /quickstart /quickstart/ /presence/quickstart /presence/quickstart/
+	redir @redir_quickstart /en/quickstart/ 302
 
 	# Contact form → local mailer (systemd, 127.0.0.1:8787). Same-origin: no CORS.
 	handle /api/contact {

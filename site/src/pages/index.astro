@@ -11,6 +11,70 @@ const card = new URL('/og/landing-en.png', Astro.site).href;
   <head>
     <meta charset="utf-8" />
     <title>Redirecting to Vibecrafted</title>
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f3f1eb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)" />
+    <style is:inline>
+      :root {
+        color-scheme: light dark;
+        background: #f3f1eb;
+        color: #2c2a27;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          background: #0a0a0b;
+          color: #f4f4f5;
+        }
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+        background: #f3f1eb;
+        color: #2c2a27;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        background: #0a0a0b;
+        color: #f4f4f5;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: inherit;
+        color: inherit;
+        font-family: "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+      }
+      a,
+      a:visited {
+        color: inherit;
+        text-decoration: none;
+        border-bottom: 1px solid currentColor;
+        font-size: 0.9375rem;
+        opacity: 0.72;
+      }
+      a:hover {
+        opacity: 1;
+      }
+    </style>
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem('vc-theme');
+          var theme =
+            stored === 'light' || stored === 'dark'
+              ? stored
+              : window.matchMedia('(prefers-color-scheme: light)').matches
+                ? 'light'
+                : 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+        window.location.replace('/en/' + window.location.search + window.location.hash);
+      })();
+    </script>
     <meta http-equiv="refresh" content="0;url=/en/" />
     <meta name="robots" content="noindex" />
     <link rel="canonical" href={home} />
@@ -25,5 +89,7 @@ const card = new URL('/og/landing-en.png', Astro.site).href;
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={card} />
   </head>
-  <body><a href="/en/">Continue to Vibecrafted</a></body>
+  <body>
+    <noscript><a href="/en/">Continue to Vibecrafted</a></noscript>
+  </body>
 </html>
