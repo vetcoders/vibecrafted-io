@@ -1,23 +1,23 @@
 {
   "exe": {
-    "path": "Vibecrafted_4.6.1-20261204-d294698f-windows-x64.exe",
-    "sha256": "5bd369031c8b43f6b2bfbf50530abd3d5a3a949d02b5db3361535ad57470b7ec",
-    "size": 47332001
+    "path": "Vibecrafted_4.7.0-20261217-f5da867e-windows-x64.exe",
+    "sha256": "abffa3295ab17d91410d741079009c69bef4358e01d9f55cbd235313da82b0d9",
+    "size": 47411430
   },
   "msi": {
-    "path": "Vibecrafted_4.6.1-20261204-d294698f-windows-x64.msi",
-    "sha256": "65915122692f940a54ca950a06bcadf4c06ad4bbb8c09e0b734c1b0781a2f7c4",
-    "size": 47517696
+    "path": "Vibecrafted_4.7.0-20261217-f5da867e-windows-x64.msi",
+    "sha256": "14b3d2c1deebd7302e949a6e68281a23340eb5b1f885cbb424231d691bed0e78",
+    "size": 47599616
   },
   "product": {
     "architecture": "x64",
     "platform": "win32-x64",
-    "version": "4.6.1"
+    "version": "4.7.0"
   },
   "runtime_pack": {
-    "path": "Vibecrafted_RuntimePack_4.6.1-20261204-d294698f-win32-x64.tar.gz",
-    "sha256": "4b72c192e85fbe6671b86ce2a670326659a96035c5fe3b357556976439c6a865",
-    "size": 46554243
+    "path": "Vibecrafted_RuntimePack_4.7.0-20261217-f5da867e-win32-x64.tar.gz",
+    "sha256": "9e38475adbf659f823454c0db318d807748946d086376413c46de5ecf219355d",
+    "size": 46633066
   },
   "schema": "io.vetcoders.vibecrafted.windows-release-output.v1",
   "signing": {
@@ -26,8 +26,8 @@
   },
   "source_revisions": {
     "vc-frame": "f4c61ede1d0a6fd79fc1e9bb54b221433794601e",
-    "vc-terminal": "c095ab1d3f57fb1c59ef55be8c833d3adee964d6",
-    "vibecrafted": "d294698fcea1ec6ff55f99215f7296a26891db96"
+    "vc-terminal": "4e3c5c02e739bc4d3640b2f25e17e4db644f8006",
+    "vibecrafted": "f5da867e11eec5eabe3a3ef5785b8ceefa9703fb"
   },
   "verification": {
     "cold_install": "success",
@@ -35,11 +35,11 @@
     "msi_install": "success"
   },
   "workflow": {
-    "controller_sha": "8d880e5c21fd389b6293b8d2dfdb6c094a51eee1",
+    "controller_sha": "f5da867e11eec5eabe3a3ef5785b8ceefa9703fb",
     "repository": "Loctree/vibecrafted",
-    "request_id": "17c1e1de6125dadb04d963f7",
+    "request_id": "b8dc7f3705d3b0b800e863ac",
     "run_attempt": 1,
-    "run_id": 47380871412,
-    "source_sha": "d294698fcea1ec6ff55f99215f7296a26891db96"
+    "run_id": 50125238940,
+    "source_sha": "f5da867e11eec5eabe3a3ef5785b8ceefa9703fb"
   }
 }
