@@ -13,6 +13,7 @@
     "build": "astro check && node check-i18n-parity.mjs && astro build && node check-v2-search.mjs && node check-scroll-flow.mjs && node --experimental-strip-types check-floating-frame.mjs && node check-product-frame.mjs",
     "check": "astro check",
     "smoke:installer-close": "node check-installer-close.mjs",
+    "smoke:install-downloads": "node check-install-downloads.mjs",
     "smoke:routes": "node check-route-transitions.mjs",
     "smoke:scroll-flow": "node check-scroll-flow.mjs",
     "smoke:floating-frame": "node --experimental-strip-types check-floating-frame.mjs",

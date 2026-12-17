@@ -11,31 +11,95 @@ interface Props {
 const { lang = 'en' } = Astro.props as Props;
 const pl = lang === 'pl';
 
-function loadChannel() {
+interface WindowsPlatform {
+  version?: string;
+  exe_url?: string;
+  msi_url?: string;
+  runtime_pack_url?: string;
+  release_manifest_url?: string;
+  source_archive_url?: string;
+  authenticode?: 'signed' | 'unsigned';
+}
+
+interface ChannelManifest {
+  version: string;
+  archive_url: string;
+  dmg_url?: string;
+  platforms?: Record<string, WindowsPlatform>;
+}
+
+interface WindowsReleaseManifest {
+  exe?: {
+    path?: string;
+  };
+  product?: {
+    version?: string;
+  };
+}
+
+function loadPublicJson<T>(relativePath: string): T | undefined {
   // Prerender chunks live under dist/.prerender/ — import.meta.url + ../../public
   // resolves to dist/public/, which does not exist. Read from the site cwd instead.
   const candidates = [
-    path.join(process.cwd(), 'public/channel/main.json'),
-    path.join(process.cwd(), 'site/public/channel/main.json'),
+    path.join(process.cwd(), 'public', relativePath),
+    path.join(process.cwd(), 'site/public', relativePath),
   ];
   for (const file of candidates) {
     if (existsSync(file)) {
-      return JSON.parse(readFileSync(file, 'utf8')) as {
-        version: string;
-        archive_url: string;
-        dmg_url?: string;
-        platforms?: Record<string, {
-          exe_url?: string;
-          msi_url?: string;
-          runtime_pack_url?: string;
-          release_manifest_url?: string;
-          authenticode?: 'signed' | 'unsigned';
-        }>;
-      };
+      return JSON.parse(readFileSync(file, 'utf8')) as T;
     }
   }
-  throw new Error(
-    `channel/main.json not found (cwd=${process.cwd()}). Run site build from site/.`,
+  return undefined;
+}
+
+function loadChannel(): ChannelManifest {
+  const manifest = loadPublicJson<ChannelManifest>('channel/main.json');
+  if (!manifest) {
+    throw new Error(
+      `channel/main.json not found (cwd=${process.cwd()}). Run site build from site/.`,
+    );
+  }
+  return manifest;
+}
+
+function urlBasename(url?: string): string | undefined {
+  if (!url) return undefined;
+  const clean = url.split(/[?#]/, 1)[0];
+  return clean.split('/').pop() || undefined;
+}
+
+function extractSemverFromUrl(url?: string): string | undefined {
+  const filename = urlBasename(url);
+  if (!filename) return undefined;
+  const match = filename.match(/(?:^|[_-]v?)(\d+\.\d+\.\d+)(?:[-.+]|$)/i);
+  return match?.[1];
+}
+
+function resolveWindowsVersion(
+  windows: WindowsPlatform | undefined,
+  fallbackVersion: string,
+): string {
+  const explicitVersion = windows?.version?.trim();
+  if (explicitVersion) return explicitVersion;
+
+  const manifestFile = urlBasename(windows?.release_manifest_url) ?? 'windows-release.json';
+  const windowsRelease =
+    manifestFile.endsWith('.json') && !manifestFile.includes('..')
+      ? loadPublicJson<WindowsReleaseManifest>(manifestFile)
+      : undefined;
+  const manifestVersion = windowsRelease?.product?.version?.trim();
+  const exeBasename = urlBasename(windows?.exe_url);
+
+  if (manifestVersion && (!exeBasename || windowsRelease?.exe?.path === exeBasename)) {
+    return manifestVersion;
+  }
+
+  return (
+    extractSemverFromUrl(windows?.exe_url) ??
+    extractSemverFromUrl(windows?.msi_url) ??
+    extractSemverFromUrl(windows?.source_archive_url) ??
+    manifestVersion ??
+    fallbackVersion
   );
 }
 
@@ -44,6 +108,7 @@ const windows = channel.platforms?.['windows-x64'];
 const nativeWindows = Boolean(windows?.exe_url && windows?.msi_url);
 
 const version = channel.version;
+const windowsVersion = resolveWindowsVersion(windows, version);
 const archiveHref = `/vibecrafted-v${version}.tar.gz`;
 const cmd = 'curl -fsSL https://vibecrafted.io/install.sh | bash';
 const win = "wsl bash -c 'curl -fsSL https://vibecrafted.io/install.sh | bash'";
@@ -119,7 +184,7 @@ const archiveName = `vibecrafted-v${version}.tar.gz`;
             data-astro-reload
             data-astro-prefetch="false"
           >
-            {pl ? `Pobierz instalator Windows ${version} (.exe)` : `Download Windows installer ${version} (.exe)`}
+            {pl ? `Pobierz instalator Windows ${windowsVersion} (.exe)` : `Download Windows installer ${windowsVersion} (.exe)`}
             <span aria-hidden="true">→</span>
           </a>
           <p class="install-reference__or">
