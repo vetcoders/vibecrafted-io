@@ -44,6 +44,7 @@ import { Resvg } from "@resvg/resvg-js";
 // Alternative considered: `?url` resolves to `dist/_astro/<hash>.ttf` at
 // runtime, but the prerender chunk runs BEFORE the asset rearrange step
 // completes, so the URL points at a path that doesn't exist yet.
+import glass from "../assets/presence/glass.jpg?inline";
 import interRegular from "../assets/fonts/Inter-Regular.ttf?inline";
 import interSemiBold from "../assets/fonts/Inter-SemiBold.ttf?inline";
 import instrumentRegular from "../assets/fonts/InstrumentSerif-Regular.ttf?inline";
@@ -77,6 +78,7 @@ export interface OGCardInput {
   accent?: OGAccent;
   /** Page language (affects og:locale, not visual). */
   lang?: OGLang;
+  artwork?: string;
 }
 
 const BRAND = {
@@ -138,6 +140,76 @@ async function loadFonts() {
  * Using object literals avoids any JSX-compilation requirement in Astro endpoints.
  */
 function buildCardNode(input: OGCardInput) {
+  if (input.artwork) {
+    return {
+      type: "div",
+      props: {
+        style: {
+          display: "flex",
+          width: "100%",
+          height: "100%",
+          alignItems: "center",
+          background: "#151611",
+          color: BRAND.fgOnDark,
+        },
+        children: [
+          {
+            type: "div",
+            props: {
+              style: {
+                display: "flex",
+                flexDirection: "column",
+                paddingLeft: 78,
+                width: 580,
+              },
+              children: [
+                {
+                  type: "span",
+                  props: {
+                    style: {
+                      fontFamily: "JetBrains Mono",
+                      fontSize: 22,
+                      letterSpacing: 4,
+                      color: BRAND.accentAmber,
+                    },
+                    children: input.eyebrow,
+                  },
+                },
+                {
+                  type: "span",
+                  props: {
+                    style: {
+                      fontFamily: "Instrument Serif",
+                      fontSize: 126,
+                      letterSpacing: -4,
+                      marginTop: 16,
+                    },
+                    children: input.title,
+                  },
+                },
+                {
+                  type: "span",
+                  props: {
+                    style: {
+                      fontFamily: "Inter",
+                      fontSize: 32,
+                      color: "#cecfc7",
+                      marginTop: 14,
+                    },
+                    children: input.subtitle,
+                  },
+                },
+              ],
+            },
+          },
+          {
+            type: "img",
+            props: { src: input.artwork, width: 620, height: 620 },
+          },
+        ],
+      },
+    };
+  }
   const accentHex = ACCENT_HEX[input.accent ?? "amber"];
   const wordmark = input.wordmark ?? "VIBECRAFTED.IO";
   const fig = input.fig ?? "";
@@ -378,24 +450,20 @@ export const OG_SLUGS: OGSlugDef[] = [
   {
     slug: "landing-pl",
     card: {
-      title: "Runtime orkiestracji agentów CLI.",
-      subtitle:
-        "Orkiestruj agentów CLI. Mądrze. Każdy etap obsadzony modelem, który jest do niego stworzony.",
-      eyebrow: "Vibecrafted",
-      fig: "FIG. 01 · DWG VC-001",
-      accent: "amber",
+      title: "Vibecrafted.",
+      subtitle: "Agenci AI w Twoim terminalu",
+      eyebrow: "VIBECRAFTED.IO",
+      artwork: glass,
       lang: "pl",
     },
   },
   {
     slug: "landing-en",
     card: {
-      title: "Orchestration runtime for CLI coding agents.",
-      subtitle:
-        "Orchestrate CLI coding agents. Wisely. Each stage cast to the model built for it.",
-      eyebrow: "Vibecrafted",
-      fig: "FIG. 01 · DWG VC-001",
-      accent: "amber",
+      title: "Vibecrafted.",
+      subtitle: "AI agents in your terminal",
+      eyebrow: "VIBECRAFTED.IO",
+      artwork: glass,
       lang: "en",
     },
   },

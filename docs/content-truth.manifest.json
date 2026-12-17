@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-08-13",
+  "updated_at": "2026-12-16",
   "notes": [
     "This is a human-maintained truth map for public site surfaces.",
     "Statuses use: match, partial, contradiction, stale.",
@@ -148,10 +148,10 @@
           "notes": "Polski bliźniak opisu vc-server."
         },
         {
-          "file": "site/src/content/i18n/en/product-surface-v2.md",
+          "file": "site/content/surface/en.md",
           "surface": "shots.control-plane",
           "status": "match",
-          "notes": "Real control-plane screenshot (03-server-control-plane.png), UI vocabulary from the live overview page."
+          "notes": "Illustrated task overview using sample projects and task states."
         }
       ]
     },
