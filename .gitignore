@@ -22,6 +22,7 @@
 /.vibecrafted
 CLAUDE.md
 AGENTS.md
+!/site/src/content/docs/concepts/agents.md
 /tests/tui/__pycache__
 **/__pycache__/
 *.py[cod]
@@ -51,3 +52,5 @@ aicx-dashboard.html
 /shots
 /.loctree
 /framework
+*.jsonl
+/site/public

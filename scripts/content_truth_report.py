@@ -34,6 +34,8 @@ def resolve_source(source: str) -> tuple[Path | None, bool]:
         if not sibling_root.is_dir():
             return None, False
         return sibling_root / rel_path, True
+    if source.startswith("framework/") and not (REPO_ROOT / "framework").is_dir():
+        return None, False
     return REPO_ROOT / source, True
 
 

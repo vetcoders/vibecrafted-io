@@ -1,26 +1,32 @@
 [
   {
     "id": "start-here",
-    "src": "/assets/product/02-start-here-map.png",
-    "label": "OPERATOR MAP",
-    "windowTitle": "Needs attention · Sessions — vc-frame"
+    "src": "/assets/product/start-here.svg",
+    "label": "SESSIONS",
+    "windowTitle": "Demo · Switch between projects"
   },
   {
     "id": "finalized-run",
-    "src": "/assets/product/01-finalized-run.png",
-    "label": "FINALIZED RUN",
-    "windowTitle": "Vibecrafted. · Finalized runs"
+    "src": "/assets/product/finalized-run.svg",
+    "label": "REPORT",
+    "windowTitle": "Demo · Review a completed task"
+  },
+  {
+    "id": "control-plane",
+    "src": "/assets/product/control-plane.svg",
+    "label": "OVERVIEW",
+    "windowTitle": "Demo · See which tasks need attention"
   },
   {
     "id": "cockpit",
-    "src": "/assets/product/03-vc-frame-cockpit.png",
-    "label": "COCKPIT",
-    "windowTitle": "vc-frame · dispatch layout"
+    "src": "/assets/product/cockpit.svg",
+    "label": "PANES",
+    "windowTitle": "Demo · Watch two tasks side by side"
   },
   {
     "id": "anatomy",
-    "src": "/assets/product/04-vc-frame-anatomy.png",
-    "label": "ANATOMY",
-    "windowTitle": "vc-frame · anatomy"
+    "src": "/assets/product/anatomy.svg",
+    "label": "LAYOUT",
+    "windowTitle": "Demo · Find your way around"
   }
 ]
