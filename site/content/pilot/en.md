@@ -24,8 +24,8 @@ successStripeBlocked: "Stripe is configured — if a tab did not open, allow pop
 successLocal: "Founders will reply within a few business days. Your lead is queued in this browser."
 nextLabel: "Next steps"
 next:
-  - title: "1. Install the bus"
-    body: "npm i -g @vetcoders/vc-slack — OAuth + MCP + /vc peer send before the pilot clock starts."
+  - title: "1. Install Vibecrafted"
+    body: "macOS / Linux: curl -fsSL https://vibecrafted.io/install.sh | bash. Windows x64: EXE or MSI from vibecrafted.io/install. Team bus access (vc-slack: OAuth + MCP + /vc peer send) is self-hosted and provisioned with you during onboarding — it is not a public npm package."
   - title: "2. Design-partner criteria"
     body: "Written success criteria within 7 days: named buying moment, ≥1 map/impact proof on a real PR, 60-day window, full seat price."
   - title: "3. Structural vision on the repo"

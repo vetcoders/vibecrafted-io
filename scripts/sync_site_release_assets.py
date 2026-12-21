@@ -209,6 +209,10 @@ def release_archive_name(version: str) -> str:
 def copy_file(src: Path, dst: Path) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(src, dst)
+    # copy2 preserves source mode; a 0600 source (e.g. a public key copied out
+    # of ~/.keys) would reach the web root unreadable and Caddy answers 403.
+    # Everything synced here is public: force world-readable, keep exec bits.
+    dst.chmod(dst.stat().st_mode | 0o444)
 
 
 def sync_windows_installer(
