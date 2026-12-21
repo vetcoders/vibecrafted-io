@@ -37,7 +37,9 @@ function walk(dir, out = []) {
 }
 
 function decode(s) {
-  return s.replace(/&amp;/g, '&').replace(/&#x2F;/gi, '/').replace(/&#47;/g, '/');
+  return s.replace(/&(amp|#x2f|#47);/gi, (_m, ent) =>
+    ent.toLowerCase() === 'amp' ? '&' : '/',
+  );
 }
 
 /** Does an internal URL path resolve to a file in dist? */
@@ -74,6 +76,10 @@ export function internalLinks(html, pageUrlPath) {
 }
 
 function selfTest() {
+  assert.equal(decode('&amp;#47;'), '&#47;');
+  assert.equal(decode('&amp;#x2F;'), '&#x2F;');
+  assert.equal(decode('&#x2F; &#47; &amp;'), '/ / &');
+
   const slugs = new Set(['doctor', 'install']);
   assert.equal(rewriteDocHref('../troubleshooting/doctor.md', 'getting-started/update.md', slugs), '/docs/doctor/');
   assert.equal(
