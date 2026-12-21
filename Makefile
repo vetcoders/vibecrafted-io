@@ -369,6 +369,9 @@ site-build: site-release-assets-guard release-archive-secret-gate
 
 site-deploy: site-build
 	@echo "Deploying site to $(DEPLOY_HOST):$(DEPLOY_ROOT) (Caddy file_server)..."
+	@# Public web root must be world-readable or Caddy answers 403. chmod the
+	@# build output first: macOS /usr/bin/rsync (openrsync) ignores --chmod.
+	@chmod -R a+rX site/dist
 	@rsync -avzh --delete --human-readable \
 		--chmod=a+rX \
 		--exclude='.DS_Store' \
