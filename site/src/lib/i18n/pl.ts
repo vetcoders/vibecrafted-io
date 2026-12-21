@@ -54,7 +54,7 @@ export const pl = {
       runtime: { label: "RUNTIME", sub: "Cykl pracy" },
       aicx: { label: "AICX", sub: "Pamięć" },
       marbles: { label: "MARBLES", sub: "Konwergencja" },
-      playground: { label: "PLAYGROUND", sub: "Wypróbuj" },
+      playground: { label: "PLAYGROUND", sub: "Zobacz przebieg" },
       dou: { label: "DoU", sub: "Audyt gotowości" },
       pricing: { label: "CENNIK", sub: "Open · Fleet · Forge" },
       faq: { label: "FAQ", sub: "Pytania" },

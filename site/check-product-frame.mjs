@@ -27,12 +27,17 @@ assert.match(
 );
 
 const tui = read('src/components/PlaygroundTui.svelte');
-assert.match(tui, /id="ws-tabs"/, 'TUI chrome has named workspace tabs, not #0 ticks.');
-assert.match(tui, /id="composer"/, 'TUI chrome exposes Composer.');
-assert.match(tui, /Quick cmd/, 'TUI chrome exposes Quick cmd.');
-assert.match(tui, /id="hw-cpu"/, 'TUI statusbar is a hardware monitor, not PANE/TAB/MOVE.');
-assert.match(tui, /id="hw-mem"/);
-assert.match(tui, /id="hw-health"/);
+assert.match(tui, /id="ws-tabs"/, 'Hero preview keeps named session tabs.');
+assert.match(tui, /role="tablist"/, 'Hero preview tabs are an accessible tablist.');
+assert.match(tui, /vibecrafted init/, 'Hero preview shows the real init command.');
+assert.match(tui, /vibecrafted implement codex/, 'Hero preview shows the real implement command.');
+assert.match(tui, /vibecrafted review claude/, 'Hero preview shows the real review command.');
+assert.doesNotMatch(tui, /operator-tui|attachShadow/, 'Hero preview stays a light static component, no simulator runtime.');
+assert.doesNotMatch(
+  `${tui}\n${hero}`,
+  /SIMULATOR|Guest organs|Demo projection|example state only|Retained run receipts|projection|canonical|HEALTH DEMO|hw-cpu/i,
+  'Hero must not carry fake simulator framing or a fake hardware monitor.',
+);
 assert.equal(
   (hero.match(/vc-termwin__titlebar/g) || []).length,
   0,

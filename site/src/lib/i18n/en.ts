@@ -36,7 +36,7 @@ export const en = {
       runtime: { label: "RUNTIME", sub: "Lifecycle" },
       aicx: { label: "AICX", sub: "Memory" },
       marbles: { label: "MARBLES", sub: "Convergence" },
-      playground: { label: "PLAYGROUND", sub: "Try it" },
+      playground: { label: "PLAYGROUND", sub: "See a run" },
       dou: { label: "DoU", sub: "Readiness audit" },
       pricing: { label: "PRICING", sub: "Open · Fleet · Forge" },
       faq: { label: "FAQ", sub: "Questions" },

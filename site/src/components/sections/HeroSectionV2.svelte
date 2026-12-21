@@ -35,7 +35,7 @@
 
   const installHref = $derived(lang === 'pl' ? '/pl/install/' : '/en/install/');
   const playgroundTitle = $derived(
-    lang === 'pl' ? 'Playground operatora' : 'Operator playground',
+    lang === 'pl' ? 'Podgląd sesji terminala' : 'Terminal session preview',
   );
 </script>
 
@@ -69,7 +69,7 @@
   </div>
 
   <div class="hero__stage hero__playground" id="playground" aria-label={playgroundTitle}>
-    <PlaygroundTui />
+    <PlaygroundTui {lang} />
   </div>
 </section>
 
@@ -119,6 +119,12 @@
     overflow: hidden;
     background: transparent;
     box-shadow: none;
+  }
+
+  .hero__playground {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
 
   .hero__eyebrow {
@@ -273,8 +279,13 @@
 
     .hero__stage {
       width: 100%;
-      height: min(62dvh, 560px);
-      min-height: 320px;
+      height: auto;
+      max-height: min(62dvh, 560px);
+      min-height: 0;
+    }
+
+    .hero__playground {
+      justify-content: flex-start;
     }
   }
 

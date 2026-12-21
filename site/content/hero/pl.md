@@ -8,7 +8,7 @@ heading:
   accent: "Dowód rozstrzyga."
 body: "Duet weterynarzy zbudował to, czego brakowało agentom: wizję struktury, trwałą intencję i usta, które postują — z codziennym dowodem i listą tego, co nadal pada.<code>loct impact · aicx search · /vc grok send · vc justdo</code>"
 ctaPrimary: INSTALUJ
-ctaSecondary: SPRÓBUJ
+ctaSecondary: ZOBACZ PRZEBIEG
 telemetry:
   marbles: AGENCI
   converge: REPO
