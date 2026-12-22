@@ -166,6 +166,21 @@ class WindowsReleaseTests(unittest.TestCase):
         self.assertEqual(channel["authenticode"], "unsigned")
         self.assertEqual(channel["source_revision"], SOURCE)
 
+    def test_verified_authenticode_projects_to_channel(self):
+        self.receipt["signing"]["authenticode"] = "verified"
+        self.write_receipt()
+
+        _, channel = self.validate()
+
+        self.assertEqual(channel["authenticode"], "verified")
+
+    def test_unknown_authenticode_status_refuses(self):
+        self.receipt["signing"]["authenticode"] = "bogus"
+        self.write_receipt()
+
+        with self.assertRaises(RuntimeError):
+            self.validate()
+
     def test_missing_each_required_artifact_refuses(self):
         for role in ["exe", "msi", "runtime_pack"]:
             with self.subTest(role=role):

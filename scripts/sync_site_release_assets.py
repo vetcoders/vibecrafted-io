@@ -389,7 +389,7 @@ def validate_windows_release(
     signing = receipt.get("signing", {})
     if signing.get("runtime_pack") != "product-key" or signing.get(
         "authenticode"
-    ) not in ("unsigned", "signed"):
+    ) not in ("unsigned", "signed", "verified"):
         raise RuntimeError("Windows release requires product-key signing")
     files = {
         receipt_path: "windows-release.json",
