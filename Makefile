@@ -369,7 +369,11 @@ site-build: site-release-assets-guard release-archive-secret-gate
 
 site-deploy: site-build
 	@echo "Deploying site to $(DEPLOY_HOST):$(DEPLOY_ROOT) (Caddy file_server)..."
+	@# Public web root must be world-readable or Caddy answers 403. chmod the
+	@# build output first: macOS /usr/bin/rsync (openrsync) ignores --chmod.
+	@chmod -R a+rX site/dist
 	@rsync -avzh --delete --human-readable \
+		--chmod=a+rX \
 		--exclude='.DS_Store' \
 		--filter='P /Vibecrafted_*' \
 		site/dist/ \
@@ -611,8 +615,9 @@ bundle-sign:
 	@echo "  ✓ Signature: $(BUNDLE_ROOT)/install.sh.sig"
 	@echo "Publishing public key..."
 	@PUB="$(patsubst %.key,%.pub,$(SIGNING_KEY))"; \
-	  if [ -f "$$PUB" ]; then cp "$$PUB" "$(BUNDLE_ROOT)/vibecrafted-signing.pub"; \
-	  else openssl pkey -in "$(SIGNING_KEY)" -pubout -out "$(BUNDLE_ROOT)/vibecrafted-signing.pub"; fi
+	  if [ -f "$$PUB" ]; then install -m 0644 "$$PUB" "$(BUNDLE_ROOT)/vibecrafted-signing.pub"; \
+	  else openssl pkey -in "$(SIGNING_KEY)" -pubout -out "$(BUNDLE_ROOT)/vibecrafted-signing.pub"; fi; \
+	  chmod 0644 "$(BUNDLE_ROOT)/vibecrafted-signing.pub"
 	@echo "  ✓ Public key: $(BUNDLE_ROOT)/vibecrafted-signing.pub"
 
 # macOS first: publish the notarized macOS release as soon as it exists, without

@@ -24,8 +24,8 @@ successStripeBlocked: "Stripe jest skonfigurowany — jeśli karta się nie otwo
 successLocal: "Founderzy odpiszą w kilka dni roboczych. Lead jest w localStorage tej przeglądarki."
 nextLabel: "Następne kroki"
 next:
-  - title: "1. Zainstaluj bus"
-    body: "npm i -g @vetcoders/vc-slack — OAuth + MCP + /vc peer send zanim ruszy zegar pilota."
+  - title: "1. Zainstaluj Vibecrafted"
+    body: "macOS / Linux: curl -fsSL https://vibecrafted.io/install.sh | bash. Windows x64: EXE lub MSI z vibecrafted.io/install. Dostęp do busa zespołu (vc-slack: OAuth + MCP + /vc peer send) jest self-hosted i konfigurujemy go razem z Tobą podczas onboardingu — to nie jest publiczny pakiet npm."
   - title: "2. Kryteria design-partner"
     body: "Spisane success criteria w 7 dni: named buying moment, ≥1 map/impact proof na realnym PR, okno 60 dni, pełna cena seata."
   - title: "3. Structural vision na repo"
