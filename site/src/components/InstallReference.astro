@@ -18,7 +18,7 @@ interface WindowsPlatform {
   runtime_pack_url?: string;
   release_manifest_url?: string;
   source_archive_url?: string;
-  authenticode?: 'signed' | 'unsigned';
+  authenticode?: 'signed' | 'verified' | 'unsigned';
 }
 
 interface ChannelManifest {
