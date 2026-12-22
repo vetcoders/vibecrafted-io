@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 
 import svelte, { vitePreprocess } from '@astrojs/svelte';
 import mdx from '@astrojs/mdx';
+import remarkDocsLinks from './src/lib/remark-docs-links.mjs';
 
 // CSP is emitted as a meta tag from Layout.astro. Astro's built-in CSP feature
 // auto-hashes static inline styles, and CSP L3 silently drops 'unsafe-inline'
@@ -12,6 +13,11 @@ import mdx from '@astrojs/mdx';
 export default defineConfig({
   site: 'https://vibecrafted.io',
   integrations: [svelte({ preprocess: vitePreprocess() }), mdx()],
+  markdown: {
+    // Mirrored upstream docs link relative to the framework repo; rewrite
+    // those hrefs to site routes or canonical GitHub URLs at render time.
+    remarkPlugins: [remarkDocsLinks],
+  },
   redirects: {
     '/dou': '/en/dou/',
     '/faq': '/en/faq/',

@@ -109,9 +109,20 @@ const labels = (await loadCopy('contact', lang)) as {
 </aside>
 
 <script>
+  import { acceptContactRelaySuccess } from '../lib/contact-delivery.mjs';
+
   const SENDING = { en: 'Sending…', pl: 'Wysyłanie…' };
   const OK = { en: "Sent. We'll reply if it's a fit.", pl: 'Wysłane. Odezwiemy się, jeśli to pasuje.' };
-  const ERR = { en: 'Could not send. Try email instead.', pl: 'Nie udało się wysłać. Spróbuj mejlem.' };
+  // Failure copy states that the typed message is still in the form: inputs
+  // are only cleared after the relay confirms delivery with JSON success:true.
+  const ERR = {
+    en: 'Could not send — the server did not confirm delivery. Your message is still in the form; retry or email us.',
+    pl: 'Nie udało się wysłać — serwer nie potwierdził doręczenia. Twoja wiadomość została w formularzu; spróbuj ponownie lub napisz mejlem.',
+  };
+  const NET_ERR = {
+    en: 'Network error — nothing was sent. Your message is still in the form; retry or email us.',
+    pl: 'Błąd sieci — nic nie zostało wysłane. Twoja wiadomość została w formularzu; spróbuj ponownie lub napisz mejlem.',
+  };
 
   function currentLang(): 'en' | 'pl' {
     return document.body?.dataset?.lang === 'pl' ? 'pl' : 'en';
@@ -140,14 +151,15 @@ const labels = (await loadCopy('contact', lang)) as {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data),
           });
-          if (res.ok) {
+          const bodyText = await res.text().catch(() => '');
+          if (acceptContactRelaySuccess(res.status, bodyText)) {
             form.reset();
             if (status) status.textContent = OK[lang];
           } else if (status) {
             status.textContent = ERR[lang];
           }
         } catch {
-          if (status) status.textContent = ERR[lang];
+          if (status) status.textContent = NET_ERR[lang];
         } finally {
           if (button) button.disabled = false;
         }
