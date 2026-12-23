@@ -52,6 +52,7 @@ python3 - "${SOURCE_DIR}" "${STAGE_DIR}" <<'PY'
 from __future__ import annotations
 
 import ast
+import hashlib
 import re
 import shutil
 import sys
@@ -65,12 +66,13 @@ allowed_sections = {
 }
 private_patterns = {
     "/Users/": re.compile(r"/Users/"),
-    "/workspace": re.compile(r"/workspace"),
+    "local workspace": re.compile(r"/Volumes/" r"vc-workspace"),
     "~/Libraxis": re.compile(r"~/Libraxis"),
     "private Tailscale address": re.compile(r"(?<![0-9])100(?:\.[0-9]{1,3}){3}(?![0-9])"),
-    "private hostname dragon": re.compile(r"(?<![A-Za-z0-9_-])dragon(?![A-Za-z0-9_-])", re.I),
     "noncanonical local server": re.compile(r"localhost:3025"),
 }
+# Match whole host labels without publishing the private name in this script.
+private_host_digest = "a9c43be948c5cabd56ef2bacffb77cdaa5eec49dd5eb0cc4129cf3eda5f0e74c"
 
 def scalar(value: str) -> object:
     value = value.strip()
@@ -139,7 +141,6 @@ for path in docs:
     if not isinstance(metadata["order"], int):
         raise SystemExit(f"sync-docs: order must be an integer: {rel}")
 
-    body = "\n".join(lines[close + 1:])
     heading = next((line[2:].strip() for line in lines[close + 1:] if line.startswith("# ")), None)
     if heading != metadata["title"]:
         raise SystemExit(
@@ -147,8 +148,11 @@ for path in docs:
             f"{heading!r} != {metadata['title']!r}"
         )
     for label, pattern in private_patterns.items():
-        if pattern.search(body):
+        if pattern.search(text):
             raise SystemExit(f"sync-docs: {label} rejected by public contract: {rel}")
+    for label in re.findall(r"[A-Za-z0-9_-]+", text):
+        if hashlib.sha256(label.lower().encode()).hexdigest() == private_host_digest:
+            raise SystemExit(f"sync-docs: private hostname rejected by public contract: {rel}")
 
     target = stage / rel
     target.parent.mkdir(parents=True, exist_ok=True)

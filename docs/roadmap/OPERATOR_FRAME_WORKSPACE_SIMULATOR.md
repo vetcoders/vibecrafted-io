@@ -163,7 +163,7 @@ collapsible host section and no decorative dot maze.
 ```text
 𝚅𝚒𝚋𝚎𝚌𝚛𝚊𝚏𝚝𝚎𝚍.  ⎮  ⚿ L  ◉ Overview  ○ Agents  ○ Shell   Voc  ✍ Composer · Panels 3
 Operator Frame       │ OVERVIEW · Vibecrafted
-⌂ Dashboard          │ /Users/example/work/Vibecrafted  ·  main
+⌂ Dashboard          │ /Users/tester/work/Vibecrafted  ·  main
 ❖ Active runs · 0     │ Workspace live · client viewing · 0 active runs
 ⚙ Config             │ [Agents] [Shell]   Recent activity / receipts
 · Doctor             │

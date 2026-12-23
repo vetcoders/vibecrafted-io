@@ -150,10 +150,10 @@ for the Loctree 0.10.0 stable cut.
 
 ---
 
-### Plan 22 — `release-engine-self-shipping-v2-launch-with-drew-demo`
+### Plan 22 — `release-engine-self-shipping-v2-launch-with-external-demo`
 
 Capstone. 𝚅𝚒𝚋𝚎𝚌𝚛𝚊𝚏𝚝𝚎𝚍. ships itself end-to-end via its own `/vc-release`
-skill: DoU audit + Sentry + analytics + SEO + install smoke + Drew demo +
+skill: DoU audit + Sentry + analytics + SEO + install smoke + external demo +
 v2.0 tag on both repos.
 
 **io-side deliverables:**
@@ -171,8 +171,6 @@ v2.0 tag on both repos.
 - Sentry / analytics integration smoke
 
 **External demo handoff:** scheduled, executed, debrief recorded.
-milestone log: external demo handoff completed.
-— this plan closes that postponement loop).
 
 ---
 

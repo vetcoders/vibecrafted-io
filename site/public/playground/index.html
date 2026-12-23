@@ -1070,20 +1070,17 @@
   let hostView = "dashboard"; // host surface when set: dashboard|runs|config|doctor|projects|voc
   let panelScope = "global";
 
-  /* ── Content sampled from a real operator dump (2026-09-19, 8 workspaces) ── */
+  /* ── Example operator session with eight workspaces ── */
   const KIMI_SPARSE = `<span class="a bold">❖ kimi-code</span>  <span class="d">· Core Services · feat/npm-install [PR#84]</span>
 <span class="d">────────────────────────────────────────────────────────</span>
-Finder liczy rozmiar logiczny (apparent), nie realne bloki.
+Use <span class="b">du -h</span> to check how much space sparse disk images use.
 
-Obrazy lima to sparse files — Finder sumuje długości logiczne,
-<span class="b">du</span> pokazuje realne zajęcie SSD:
+  Image                     Capacity      On disk
+  build.img                      32G      <span class="g">8G</span>
+  test.img                       16G      <span class="g">2G</span>
 
-  colima-ci/disk                 120.0G  →  <span class="g">33.2G</span>
-  _disks/colima-ci/datadisk      100.0G  →  <span class="g">0.01G</span> <span class="d">(!)</span>
-  colima-release-smoke/disk       10.0G  →  <span class="g">2.5G</span>
-
-Suma apparent: ~280G — to widzi Finder. Realna: <span class="g">40G</span>.
-<span class="d">~220G różnicy to niezapisana pusta przestrzeń w sparse obrazach.</span>`;
+Total space used: <span class="g">10G</span>.
+<span class="d">Unwritten regions take up no disk space.</span>`;
 
   const SETTLEMENT = `<span class="c bold">⚒  𝚅𝚒𝚋𝚎𝚌𝚛𝚊𝚏𝚝𝚎𝚍.</span>  <span class="d">4.3.1+b85bfd13 · vibecrafted · junie</span>
 <span class="d">────────────────────────────────────────────────────────</span>
@@ -1142,7 +1139,7 @@ await:      <span class="b">vibecrafted junie await --run-id just-260919-071328-
     },
     {
       id: 3,
-      name: "W3 06",
+      name: "Docs Site",
       branch: "main",
       pr: "—",
       diff: "",
@@ -1153,7 +1150,7 @@ await:      <span class="b">vibecrafted junie await --run-id just-260919-071328-
     },
     {
       id: 4,
-      name: "W2 06",
+      name: "Release CLI",
       branch: "main",
       pr: "—",
       diff: "",
@@ -1164,8 +1161,8 @@ await:      <span class="b">vibecrafted junie await --run-id just-260919-071328-
     },
     {
       id: 5,
-      name: "Vibecrafted 921310b",
-      branch: "921310b",
+      name: "Runtime Core",
+      branch: "main",
       pr: "—",
       diff: "",
       group: "idle",
@@ -1186,7 +1183,7 @@ await:      <span class="b">vibecrafted junie await --run-id just-260919-071328-
     },
     {
       id: 7,
-      name: "W2 03",
+      name: "Benchmarks",
       branch: "main",
       pr: "—",
       diff: "",

@@ -22,7 +22,9 @@ unconditional: there is no bypass flag.
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import re
+import subprocess
 import sys
 import tarfile
 from pathlib import Path
@@ -31,6 +33,75 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 DEFAULT_SCAN_DIRS = ("site/public", "framework")
 ARCHIVE_GLOB = "vibecrafted-v*.tar.gz"
+
+# Match Git bytes directly, including symlink targets and non-UTF-8 files.
+MAC_HOME = re.compile(rb"/Users/([\w.\x80-\xff-]+)")
+PRIVATE_PATHS = (
+    ("local workspace", re.compile(rb"/Volumes/" rb"vc-workspace")),
+    ("deploy home", re.compile(rb"/home/" rb"libraxis")),
+)
+TAILNET = ipaddress.ip_network("100.64.0.0/10")
+EXAMPLE_NET = ipaddress.ip_network("100.64.0.0/24")
+ADDRESS = re.compile(rb"(?<![0-9])100(?:\.[0-9]{1,3}){3}(?![0-9])")
+
+
+def privacy_violations(blob: bytes) -> list[str]:
+    violations = [label for label, pattern in PRIVATE_PATHS if pattern.search(blob)]
+    if any(match[1] != b"tester" for match in MAC_HOME.finditer(blob)):
+        violations.append("macOS home")
+    for match in ADDRESS.finditer(blob):
+        try:
+            address = ipaddress.IPv4Address(match.group().decode("ascii"))
+        except ipaddress.AddressValueError:
+            continue
+        if address in TAILNET and address not in EXAMPLE_NET:
+            violations.append("private Tailscale address")
+            break
+    return violations
+
+
+def check_repo_tree(revision: str) -> int:
+    # Freeze the index after hook formatting, or use the exact outgoing ref.
+    if revision == ":":
+        revision = subprocess.check_output(["git", "write-tree"], text=True).strip()
+    entries = subprocess.check_output(
+        ["git", "ls-tree", "-rz", "--full-tree", revision]
+    )
+    failed = False
+    with subprocess.Popen(
+        ["git", "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE
+    ) as git:
+        for entry in entries.split(b"\0"):
+            if not entry:
+                continue
+            metadata, path = entry.split(b"\t", 1)
+            _, kind, oid = metadata.split()
+            if kind != b"blob":  # submodule
+                continue
+            git.stdin.write(oid + b"\n")
+            git.stdin.flush()
+            actual, kind, size = git.stdout.readline().split()
+            if actual != oid or kind != b"blob":
+                raise RuntimeError("Cannot read tracked blob")
+            blob = git.stdout.read(int(size))
+            if git.stdout.read(1) != b"\n":
+                raise RuntimeError("Incomplete tracked blob")
+            path_violations = privacy_violations(b"/" + path)
+            violations = path_violations + privacy_violations(blob)
+            if path.lower().endswith(b".pyc"):
+                violations.append("tracked Python bytecode")
+            for rule in violations:
+                label = "<private path>" if path_violations else repr(path)
+                print(f"[repo-privacy] {label}: {rule}", file=sys.stderr)
+                failed = True
+        git.stdin.close()
+        if git.wait():
+            raise RuntimeError("Git object scan failed")
+    if failed:
+        return 9
+    print("[repo-privacy] clean")
+    return 0
+
 
 # Read limit per member. Env files are small; a runaway member is not worth
 # paging into memory to prove it holds a key.
@@ -135,12 +206,23 @@ def collect_archives(scan_dirs: list[Path]) -> list[Path]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
+        "--repo-tree",
+        nargs="?",
+        const=":",
+        metavar="REV",
+        help="check the Git index or a specified revision for private data instead of archives",
+    )
+    parser.add_argument(
         "paths",
         nargs="*",
         type=Path,
         help="archives or directories to scan (default: site/public, framework)",
     )
     args = parser.parse_args(argv)
+    if args.repo_tree is not None:
+        if args.paths:
+            parser.error("--repo-tree cannot be combined with archive paths")
+        return check_repo_tree(args.repo_tree)
 
     if args.paths:
         explicit = [

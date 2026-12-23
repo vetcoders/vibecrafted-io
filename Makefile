@@ -8,9 +8,8 @@ SHELL_INSTALLER := skills/vc-agents/scripts/install-shell.sh
 SOURCE   := $(CURDIR)
 BRANCH   ?= main
 
-# Caddy deployment target: libraxis user on deploy-host, file server at
-# /srv/vibecrafted-io. deploy-host-root stays as root-escape
-# alias only — not a deploy target anymore.
+# Override the Caddy SSH target and document root in the environment or on
+# the make command line, e.g. make site-deploy DEPLOY_HOST=host-a DEPLOY_ROOT=/srv/site
 DEPLOY_HOST ?= deploy-host
 DEPLOY_ROOT ?= /srv/vibecrafted-io
 

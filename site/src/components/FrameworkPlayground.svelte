@@ -1796,9 +1796,8 @@
   /*
    * Win state: filled === fillable. The badge brightens and gains a
    * mint glow, the board picks up a faint mint inner halo, the throw
-   * button steps back, and reset becomes the primary mint pill —
-   * subtle enough to honour Monika's "no fanfare" brief, but clear
-   * enough that the player feels the loop close.
+   * button steps back, and reset becomes the primary mint pill.
+   * Keep the completion state understated and clear.
    */
   .game--complete .converge-badge {
     color: #c5dbd3;

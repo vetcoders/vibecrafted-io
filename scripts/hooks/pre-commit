@@ -30,4 +30,5 @@ if [ -n "$STAGED_PRETTIER" ]; then
   fi
 fi
 
+python3 scripts/check_release_archive_secrets.py --repo-tree
 echo "Pre-commit checks passed."

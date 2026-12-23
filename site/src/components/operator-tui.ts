@@ -689,9 +689,7 @@ export function bootPlayground(root: ParentNode): PlaygroundApi {
     line(`run_id:     ${id}`);
     line(`agent:      ${agent}`);
     line(`skill:      ${skill}`);
-    line(
-      `root:       /workspace/vibecrafted`,
-    );
+    line(`root:       /workspace/vibecrafted`);
     line(`status:     launching`);
     line(`report:     ~/.vibecrafted/artifacts/…/${run.report}`);
     raw(
