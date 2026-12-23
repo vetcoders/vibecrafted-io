@@ -37,8 +37,8 @@ ARCHIVE_GLOB = "vibecrafted-v*.tar.gz"
 # Match Git bytes directly, including symlink targets and non-UTF-8 files.
 MAC_HOME = re.compile(rb"/Users/([\w.\x80-\xff-]+)")
 PRIVATE_PATHS = (
-    ("local workspace", re.compile(rb"/Volumes/" rb"vc-workspace")),
-    ("deploy home", re.compile(rb"/home/" rb"libraxis")),
+    ("local workspace", re.compile(rb"/Volumes/([\w.\x80-\xff-]+)")),
+    ("deploy home", re.compile(rb"/home/([\w.\x80-\xff-]+)")),
 )
 TAILNET = ipaddress.ip_network("100.64.0.0/10")
 EXAMPLE_NET = ipaddress.ip_network("100.64.0.0/24")

@@ -40,8 +40,8 @@ class RepoPrivacyTests(unittest.TestCase):
         for value, rule in [
             (b"/Users/" + b"dev/project", "macOS home"),
             (b"/Users/" + b"tester-2", "macOS home"),
-            (b"/Volumes/" + b"vc-workspace", "local workspace"),
-            (b"/home/" + b"libraxis/site", "deploy home"),
+            (b"/Volumes/" + b"PrivateDisk/project", "local workspace"),
+            (b"/home/" + b"private-ops/site", "deploy home"),
             (b"100.64." + b"1.0", "private Tailscale address"),
             (b"100.127." + b"255.255", "private Tailscale address"),
         ]:
@@ -49,8 +49,13 @@ class RepoPrivacyTests(unittest.TestCase):
                 self.stage(b"\x00\xff" + value)
                 result = self.scan()
                 self.assertEqual(result.returncode, 9, result.stderr)
-                self.assertIn(rule, result.stderr)
-                self.assertNotIn(value.decode(), result.stderr)
+                self.assertEqual(result.stdout, "")
+                self.assertEqual(result.stderr, f"[repo-privacy] b'sample': {rule}\n")
+
+    def test_accepts_documentation_placeholders(self):
+        self.stage(b"/Users/tester/demo /Volumes/<volume>/project /home/<user>/site")
+        result = self.scan()
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_rejects_tracked_bytecode_even_when_removed_from_disk(self):
         self.stage(b"", "tracked.pyc")
