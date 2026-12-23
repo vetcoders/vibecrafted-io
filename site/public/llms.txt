@@ -90,7 +90,7 @@ Skills are agent-callable disciplines. Each has trigger phrases and clear scope.
 
 - GitHub: https://github.com/Loctree/vibecrafted (issues, source)
 - Project mail: hello@vetcoders.io
-- Founder: Maciej Gad — security@vetcoders.io (@div0-space)
+- Founder: Maciej Gad — void@div0.space (@div0-space)
 - Product owner: Monika Szymańska (@m-szymanska)
 - AI partners: Claude, Codex, Grok, Junie, Agy — agents@vetcoders.io
 

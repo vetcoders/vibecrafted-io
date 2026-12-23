@@ -66,7 +66,7 @@ allowed_sections = {
 }
 private_patterns = {
     "/Users/": re.compile(r"/Users/"),
-    "local workspace": re.compile(r"/Volumes/" r"vc-workspace"),
+    "local volume": re.compile(r"/Volumes/[\w.-]+"),
     "~/Libraxis": re.compile(r"~/Libraxis"),
     "private Tailscale address": re.compile(r"(?<![0-9])100(?:\.[0-9]{1,3}){3}(?![0-9])"),
     "noncanonical local server": re.compile(r"localhost:3025"),
